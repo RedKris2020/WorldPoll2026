@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Poll Gallup 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --dark:#0F1C2E; --navy:#1A3A5C; --blue:#2563EB; --blue-l:#3B82F6;
+  --gold:#C9A84C; --green:#16A34A; --red:#DC2626; --orange:#EA580C;
+  --g50:#F8FAFC; --g100:#F1F5F9; --g200:#E2E8F0; --g300:#CBD5E1;
+  --g400:#94A3B8; --g600:#475569; --g700:#334155; --g800:#1E293B;
+  --white:#FFFFFF; --sw:265px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--g50);color:var(--g800);display:flex;min-height:100vh;font-size:14px;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sw);background:var(--dark);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.logo-area{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.07);}
+.logo-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--white);}
+.logo-sub{font-size:10px;color:var(--gold);margin-top:2px;letter-spacing:.5px;}
+.nav-sec{padding:14px 14px 4px;font-size:9px;font-weight:700;color:var(--g400);letter-spacing:1.2px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;}
+.nav-sec-btn{background:rgba(255,255,255,.08);border:none;color:var(--g400);cursor:pointer;border-radius:4px;padding:2px 6px;font-size:11px;transition:.15s;}
+.nav-sec-btn:hover{background:rgba(255,255,255,.15);color:var(--white);}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;color:rgba(255,255,255,.62);cursor:pointer;border-radius:6px;margin:1px 8px;transition:.15s;font-size:13px;position:relative;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:var(--white);}
+.nav-item.active{background:var(--blue);color:var(--white);}
+.nav-item .icon{width:17px;text-align:center;font-size:14px;}
+.nav-item .del-btn{display:none;position:absolute;right:8px;background:rgba(220,38,38,.7);border:none;color:white;border-radius:3px;padding:1px 5px;font-size:10px;cursor:pointer;}
+.nav-item:hover .del-btn{display:block;}
+.pays-list{padding:2px 0 10px;}
+.pays-item{display:flex;align-items:center;gap:8px;padding:7px 16px;color:rgba(255,255,255,.52);cursor:pointer;font-size:12.5px;transition:.15s;border-radius:6px;margin:1px 8px;position:relative;}
+.pays-item:hover{background:rgba(255,255,255,.06);color:var(--white);}
+.pays-item.active{background:rgba(37,99,235,.25);color:var(--blue-l);}
+.pays-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pays-item .del-btn{display:none;position:absolute;right:8px;background:rgba(220,38,38,.7);border:none;color:white;border-radius:3px;padding:1px 5px;font-size:10px;cursor:pointer;}
+.pays-item:hover .del-btn{display:block;}
+.sidebar-footer{margin-top:auto;padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);font-size:10px;color:var(--g400);}
+.user-info{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.avatar-sm{width:26px;height:26px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+
+/* MAIN */
+#main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;}
+#topbar{background:var(--white);border-bottom:1px solid var(--g200);padding:11px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.page-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--navy);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+#content{padding:22px 26px;flex:1;}
+
+/* VIEWS */
+.view{display:none;}.view.active{display:block;}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-bottom:20px;}
+.kpi-card{background:var(--white);border-radius:10px;padding:15px;border:1px solid var(--g200);box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.kpi-label{font-size:10px;color:var(--g400);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.kpi-value{font-family:'Space Grotesk',sans-serif;font-size:25px;font-weight:700;color:var(--navy);}
+.kpi-sub{font-size:10px;color:var(--g400);margin-top:3px;}
+.kpi-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin-top:5px;}
+.badge-green{background:#DCFCE7;color:#16A34A;} .badge-orange{background:#FEF3C7;color:#D97706;}
+.badge-red{background:#FEE2E2;color:#DC2626;} .badge-blue{background:#DBEAFE;color:#2563EB;}
+.badge-gray{background:var(--g100);color:var(--g600);}
+
+/* TABLE */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:13.5px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:7px;}
+.table-wrap{background:var(--white);border-radius:10px;border:1px solid var(--g200);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:20px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--navy);color:var(--white);font-size:11px;font-weight:600;padding:10px 11px;text-align:left;white-space:nowrap;letter-spacing:.3px;}
+td{padding:9px 11px;font-size:12.5px;border-bottom:1px solid var(--g100);vertical-align:middle;}
+tr:last-child td{border-bottom:none;} tr:hover td{background:var(--g50);}
+
+/* STATUS */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap;}
+.chip-green{background:#DCFCE7;color:#15803D;} .chip-blue{background:#DBEAFE;color:#1D4ED8;}
+.chip-red{background:#FEE2E2;color:#B91C1C;} .chip-gray{background:var(--g100);color:var(--g600);}
+.chip-orange{background:#FEF3C7;color:#B45309;}
+
+/* PROGRESS */
+.prog-wrap{width:100%;background:var(--g200);border-radius:4px;height:5px;}
+.prog-bar{height:5px;border-radius:4px;transition:width .3s;}
+
+/* GANTT */
+.gantt-wrap{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:16px;margin-bottom:20px;overflow-x:auto;}
+.gantt-table{width:100%;border-collapse:collapse;min-width:700px;}
+.gantt-th{font-size:10px;font-weight:600;color:var(--g600);text-align:center;padding:5px 3px;border-bottom:1px solid var(--g200);background:var(--g50);}
+.gantt-label{font-size:11px;font-weight:500;padding:6px 10px;white-space:nowrap;width:190px;border-bottom:1px solid var(--g100);}
+.gantt-cell{padding:3px 2px;border-bottom:1px solid var(--g100);text-align:center;}
+.gantt-bar{height:16px;border-radius:3px;margin:0 2px;}
+.gb-none{background:transparent;} .gb-todo{background:var(--g200);}
+.gb-prog{background:var(--blue);} .gb-done{background:var(--green);} .gb-blocked{background:var(--red);}
+.gantt-row-hover{cursor:pointer;transition:background .12s;}
+.gantt-row-hover:hover td{background:rgba(37,99,235,.05);}
+.gantt-row-hover:hover .gantt-label{color:var(--blue);font-weight:600;}
+/* GANTT TOOLTIP */
+#ganttTooltip{position:fixed;background:var(--g800);color:white;border-radius:9px;padding:11px 14px;font-size:11.5px;line-height:1.75;z-index:600;pointer-events:none;opacity:0;transition:opacity .14s;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:240px;min-width:190px;}
+#ganttTooltip.visible{opacity:1;}
+#ganttTooltip .tt-title{font-weight:700;font-size:12.5px;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.15);}
+#ganttTooltip .tt-grid{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;}
+#ganttTooltip .tt-label{color:#94A3B8;font-size:10.5px;}
+#ganttTooltip .tt-val{font-weight:500;}
+/* DATE COLUMNS in global table */
+.date-col{white-space:nowrap;font-size:11.5px;}
+.date-range-badge{display:inline-flex;align-items:center;gap:4px;background:var(--g100);border-radius:5px;padding:3px 7px;font-size:10.5px;color:var(--g700);white-space:nowrap;}
+.no-date{color:var(--g400);font-size:11px;font-style:italic;}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.chart-card{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.chart-title{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:13px;}
+canvas{max-height:210px;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:12px;width:700px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22);}
+.modal-sm{width:440px;}
+.modal-header{padding:17px 22px;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:600;color:var(--navy);}
+.modal-body{padding:20px 22px;}
+.modal-footer{padding:13px 22px;border-top:1px solid var(--g200);display:flex;justify-content:flex-end;gap:9px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:11px;font-weight:600;color:var(--g600);}
+input,select,textarea{padding:8px 10px;border:1px solid var(--g200);border-radius:6px;font-family:inherit;font-size:13px;color:var(--g800);background:var(--white);transition:.15s;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+textarea{resize:vertical;min-height:65px;}
+input[type=date]{cursor:pointer;}
+
+/* BUTTONS */
+.btn{padding:7px 15px;border-radius:7px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--blue);color:white;} .btn-primary:hover{background:#1D4ED8;}
+.btn-secondary{background:var(--g100);color:var(--g700);} .btn-secondary:hover{background:var(--g200);}
+.btn-success{background:var(--green);color:white;} .btn-danger{background:var(--red);color:white;}
+.btn-danger:hover{background:#B91C1C;} .btn-gold{background:var(--gold);color:white;}
+.btn-orange{background:var(--orange);color:white;}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.btn-xs{padding:3px 7px;font-size:10px;}
+
+/* PAYS DASHBOARD */
+.pays-header{display:flex;align-items:center;gap:13px;background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:16px 20px;margin-bottom:16px;}
+.pays-flag{font-size:30px;}
+.etapes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px;}
+.etape-card{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:13px;cursor:pointer;transition:.15s;border-left:4px solid var(--g200);position:relative;}
+.etape-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.08);transform:translateY(-1px);}
+.etape-card.status-done{border-left-color:var(--green);} .etape-card.status-inprogress{border-left-color:var(--blue);}
+.etape-card.status-blocked{border-left-color:var(--red);} .etape-card.status-todo{border-left-color:var(--g300);}
+.etape-card .del-etape-btn{display:none;position:absolute;top:6px;right:6px;background:rgba(220,38,38,.8);border:none;color:white;border-radius:3px;padding:2px 6px;font-size:10px;cursor:pointer;}
+.etape-card:hover .del-etape-btn{display:block;}
+.etape-num{font-size:9px;color:var(--g400);font-weight:700;margin-bottom:3px;}
+.etape-name{font-size:11.5px;font-weight:600;color:var(--navy);margin-bottom:7px;}
+/* DRAG & DROP ÉTAPES */
+.etape-card[draggable="true"]{cursor:grab;}
+.etape-card[draggable="true"]:active{cursor:grabbing;}
+.etape-card.dragging{opacity:.35;border:2px dashed var(--blue) !important;box-shadow:none;transform:none;}
+.etape-card.drag-over{border:2px solid var(--blue) !important;transform:scale(1.03);box-shadow:0 8px 24px rgba(37,99,235,.22);}
+.drag-handle{position:absolute;top:7px;left:8px;color:var(--g300);font-size:13px;line-height:1;pointer-events:none;transition:.15s;}
+.etape-card:hover .drag-handle{color:var(--g500);}
+.etapes-sort-hint{font-size:10px;color:var(--g400);font-style:italic;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+
+/* CONFIRM DIALOG */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--white);border-radius:12px;padding:28px;max-width:380px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.2);text-align:center;}
+.confirm-icon{font-size:36px;margin-bottom:12px;}
+.confirm-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+.confirm-msg{font-size:13px;color:var(--g600);line-height:1.5;margin-bottom:20px;}
+.confirm-actions{display:flex;gap:10px;justify-content:center;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--g800);color:white;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:400;transform:translateY(80px);opacity:0;transition:.3s;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.toast-success{background:var(--green);} .toast.toast-error{background:var(--red);}
+
+/* TABS */
+.tab-bar{display:flex;gap:3px;margin-bottom:16px;border-bottom:1px solid var(--g200);}
+.tab{padding:7px 15px;font-size:13px;font-weight:500;color:var(--g600);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);} .tab:hover{color:var(--navy);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.color-dot{display:inline-block;width:9px;height:9px;border-radius:50%;}
+.req-urgent{background:#FFF5F5;border-left:3px solid var(--red);}
+.export-bar{display:flex;gap:9px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+
+/* CUSTOM TAB VIEW */
+.custom-view-content{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:20px;}
+.custom-view-content h2{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;color:var(--navy);margin-bottom:12px;}
+.custom-view-content p{font-size:13px;color:var(--g600);line-height:1.6;margin-bottom:10px;}
+.custom-note-area{width:100%;min-height:200px;padding:12px;border:1px solid var(--g200);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;}
+.custom-note-area:focus{outline:none;border-color:var(--blue);}
+
+/* MANAGE PANEL */
+.manage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px;}
+.manage-card{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.manage-card h3{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+.manage-card p{font-size:11px;color:var(--g400);margin-bottom:12px;}
+.item-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;}
+.item-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--g50);border-radius:6px;border:1px solid var(--g200);}
+.item-row span{font-size:12px;font-weight:500;color:var(--g700);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--g300);border-radius:2px;}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen{
+  display:flex;position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,var(--dark) 0%,var(--navy) 60%,#1a4a7a 100%);
+  align-items:center;justify-content:center;
+}
+#loginScreen.hidden{display:none;}
+.login-card{
+  background:var(--white);border-radius:16px;padding:40px 36px;width:400px;max-width:93vw;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative;overflow:hidden;
+}
+.login-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--blue),var(--gold));
+}
+.login-logo{text-align:center;margin-bottom:26px;}
+.login-logo-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--navy);}
+.login-logo-sub{font-size:11px;color:var(--gold);font-weight:600;letter-spacing:.8px;margin-top:3px;}
+.login-logo-icon{font-size:38px;margin-bottom:8px;}
+.login-form-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--g700);margin-bottom:20px;text-align:center;}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bottom:5px;letter-spacing:.3px;}
+.login-field input{
+  width:100%;padding:10px 12px;border:1.5px solid var(--g200);border-radius:8px;
+  font-family:inherit;font-size:14px;color:var(--g800);outline:none;transition:.2s;
+}
+.login-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.login-btn{
+  width:100%;padding:11px;background:var(--blue);color:white;border:none;border-radius:8px;
+  font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;
+  transition:.2s;margin-top:6px;letter-spacing:.3px;
+}
+.login-btn:hover{background:#1D4ED8;transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.35);}
+.login-btn:active{transform:translateY(0);}
+.login-error{
+  background:#FEE2E2;color:#B91C1C;border-radius:7px;padding:9px 12px;
+  font-size:12px;font-weight:600;margin-bottom:14px;display:none;text-align:center;
+}
+.login-error.show{display:block;}
+.login-footer{text-align:center;margin-top:18px;font-size:10.5px;color:var(--g400);}
+.login-decoration{
+  position:absolute;bottom:-30px;right:-30px;width:120px;height:120px;
+  border-radius:50%;background:rgba(37,99,235,.06);pointer-events:none;
+}
+/* Logout button in topbar */
+#logoutBtn{
+  padding:5px 12px;background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.2);
+  border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;
+}
+#logoutBtn:hover{background:var(--red);color:white;}
+
+@media(max-width:1100px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr);}
+  .etapes-grid{grid-template-columns:repeat(2,1fr);}
+  .charts-grid{grid-template-columns:1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .manage-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* ── JOURNAL TERRAIN (calendrier jour par jour) ── */
+.terrain-cal-wrap{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:18px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.terrain-cal-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.terrain-cal-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--navy);flex:1;text-align:center;}
+.terrain-cal-btn{background:var(--g100);border:1px solid var(--g200);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:13px;font-family:inherit;color:var(--g700);transition:.15s;}
+.terrain-cal-btn:hover{background:var(--g200);}
+.terrain-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;}
+.cal-header-cell{text-align:center;font-size:10px;font-weight:700;color:var(--g400);padding:4px 0;text-transform:uppercase;letter-spacing:.5px;}
+.cal-day{min-height:52px;border-radius:8px;border:1px solid var(--g200);padding:4px 6px;cursor:pointer;transition:.15s;position:relative;background:var(--white);}
+.cal-day:hover{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.1);}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default;}
+.cal-day.today{border-color:var(--blue);background:#EFF6FF;}
+.cal-day.has-note{background:#F0FDF4;border-color:#86EFAC;}
+.cal-day.has-note.has-issue{background:#FFF7ED;border-color:#FED7AA;}
+.cal-day.has-note.has-blocked{background:#FEF2F2;border-color:#FECACA;}
+.cal-day.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.18);background:#EFF6FF;}
+.cal-day-num{font-size:11px;font-weight:700;color:var(--g700);}
+.cal-day.today .cal-day-num{color:var(--blue);}
+.cal-day-dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:3px;}
+.cal-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.cal-dot-green{background:var(--green);}
+.cal-dot-orange{background:var(--orange);}
+.cal-dot-red{background:var(--red);}
+.cal-day-preview{font-size:9px;color:var(--g600);line-height:1.3;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+
+.terrain-note-panel{background:var(--g50);border-radius:10px;border:1px solid var(--g200);padding:16px;}
+.terrain-note-date{font-family:'Space Grotesk',sans-serif;font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.terrain-note-fields{display:grid;grid-template-columns:1fr;gap:10px;}
+.terrain-field-label{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;display:flex;align-items:center;gap:5px;}
+.terrain-textarea{width:100%;padding:9px 11px;border:1.5px solid var(--g200);border-radius:7px;font-family:inherit;font-size:12.5px;color:var(--g800);resize:vertical;min-height:64px;transition:.15s;outline:none;background:var(--white);}
+.terrain-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.terrain-note-empty{text-align:center;padding:30px;color:var(--g400);font-size:12.5px;}
+
+.terrain-timeline{margin-top:16px;}
+.terrain-tl-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--g100);}
+.terrain-tl-item:last-child{border-bottom:none;}
+.terrain-tl-date{font-size:11px;font-weight:700;color:var(--navy);white-space:nowrap;min-width:80px;padding-top:2px;}
+.terrain-tl-body{flex:1;}
+.terrain-tl-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;margin-bottom:5px;}
+.terrain-tl-text{font-size:11.5px;color:var(--g600);line-height:1.5;}
+
+.user-mgmt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.user-card{background:var(--white);border-radius:10px;border:1px solid var(--g200);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.user-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.user-card-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--navy);}
+.user-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--g50);border-radius:8px;border:1px solid var(--g200);margin-bottom:7px;position:relative;}
+.user-row:hover{background:var(--g100);}
+.user-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+.user-info-block{flex:1;min-width:0;}
+.user-login{font-size:12.5px;font-weight:600;color:var(--navy);}
+.user-nom{font-size:11px;color:var(--g600);}
+.role-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;}
+.role-admin{background:#FEF3C7;color:#92400E;}
+.role-invite{background:#DBEAFE;color:#1D4ED8;}
+.perm-grid{display:grid;grid-template-columns:1fr;gap:6px;}
+.perm-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--g50);border-radius:6px;font-size:12px;border:1px solid var(--g200);}
+.perm-page{font-weight:500;color:var(--g700);font-size:12px;}
+.perm-checks{display:flex;gap:8px;}
+.perm-check{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--g600);cursor:pointer;}
+.perm-check input[type=checkbox]{width:13px;height:13px;cursor:pointer;accent-color:var(--blue);}
+.perm-section-title{font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--g200);}
+.pays-assign-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.pays-assign-chip{display:inline-flex;align-items:center;gap:4px;background:var(--g100);border:1px solid var(--g200);border-radius:12px;padding:3px 9px;font-size:11px;font-weight:500;color:var(--g700);cursor:pointer;transition:.12s;}
+.pays-assign-chip.selected{background:#DBEAFE;border-color:#93C5FD;color:#1D4ED8;}
+.pays-assign-chip.all-pays{background:#F0FDF4;border-color:#86EFAC;color:#15803D;}
+.modal-lg{width:820px;}
+#adminBadge{display:none;padding:3px 9px;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;border-radius:10px;border:1px solid #FDE68A;}
+
+</style>
+<!-- Firebase SDK compat v10 -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" style="position:fixed;inset:0;background:#0F1C2E;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;"><div style="font-size:38px">&#128293;</div><div style="font-family:Space Grotesk,sans-serif;font-size:18px;font-weight:700;color:#fff;">World Poll Gallup 2026</div><div style="color:#C9A84C;font-size:12px;letter-spacing:1px;margin-top:4px;">CONNEXION FIREBASE...</div><div style="width:220px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;margin-top:10px;"><div id="loadingProg" style="height:100%;width:0%;background:linear-gradient(90deg,#2563EB,#C9A84C);border-radius:2px;transition:width .4s ease;"></div></div><div id="loadingMsg" style="font-size:11px;color:#94A3B8;margin-top:6px;">Initialisation...</div></div>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-decoration"></div>
+    <div class="login-logo">
+      <div class="login-logo-icon"></div>
+      <div class="login-logo-title">World poll Gallup 2026</div>
+      <div class="login-logo-sub">Cible Etudes & Conseil</div>
+    </div>
+    <div class="login-form-title">Connexion à la plateforme</div>
+    <div class="login-error" id="loginError">Identifiants incorrects. Veuillez réessayer.</div>
+    <div class="login-field">
+      <label>IDENTIFIANT</label>
+      <input type="text" id="loginUser" placeholder="Votre identifiant" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    </div>
+    <div class="login-field">
+      <label>MOT DE PASSE</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Se connecter →</button>
+    <div class="login-footer">Accès restreint — Plateforme interne</div>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav id="sidebar">
+  <div class="logo-area">
+    <div class="logo-title">World poll Gallup 2026</div>
+    <div class="logo-sub">Cible Etudes & Conseil</div>
+  </div>
+
+  <div class="nav-sec">
+    Navigation
+    <button class="nav-sec-btn" title="Ajouter un onglet personnalisé" onclick="openModal('addTabModal')">+</button>
+  </div>
+  <div id="navItems">
+    <div class="nav-item active" onclick="showView('dashboard')"><span class="icon">📊</span> Dashboard Global</div>
+    <div class="nav-item" onclick="showView('equipes')"><span class="icon">👥</span> Gestion Équipes</div>
+    <div class="nav-item" onclick="showView('requetes')"><span class="icon">🔔</span> Requêtes Client</div>
+    <div class="nav-item" onclick="showView('kpis')"><span class="icon">📈</span> KPIs Terrain</div>
+    <div class="nav-item" id="navGestion" onclick="showView('gestion')"><span class="icon">⚙️</span> Gérer la Plateforme</div>
+    <div class="nav-item" id="navComptes" onclick="showView('comptes')"><span class="icon">🔑</span> Comptes & Accès</div>
+    <div class="nav-item" onclick="showView('journal')"><span class="icon">📋</span> Journal des Modifications</div>
+  </div>
+  <div id="customNavItems"></div>
+
+  <div class="nav-sec">
+    Pays
+    <button class="nav-sec-btn" title="Ajouter un pays" onclick="openModal('addPaysModal')">+</button>
+  </div>
+  <div class="pays-list" id="paysNav"></div>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="avatar-sm" id="sidebarAvatar">LA</div>
+      <div style="flex:1;min-width:0">
+        <div id="sidebarUser" style="font-size:12px;color:var(--white)">Las</div>
+        <div id="sidebarRole" style="font-size:10px;color:var(--gold)">Admin</div>
+      </div>
+      <button class="btn-xs btn-secondary" onclick="doLogout()">⬐</button>
+    </div>
+    Sync: <span id="lastSync">—</span>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+  <div id="topbar">
+    <div class="page-title" id="pageTitle">Dashboard Global</div>
+    <div class="topbar-right">
+      <button class="btn btn-gold btn-sm" onclick="openModal('exportModal')">⬇️ Exporter</button>
+      <button class="btn btn-primary btn-sm" id="btnNouvelleSaisie" onclick="openModal('addDataModal')">✏️ Nouvelle Saisie</button>
+      <button class="btn btn-orange btn-sm" id="btnSauvegarderHTML" onclick="exportSelfContained()">💾 Sauvegarder HTML</button>
+      <span id="adminBadge">👑 Admin</span>
+      <button id="logoutBtn" onclick="doLogout()">🔒 Déconnexion</button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ════ DASHBOARD ════ -->
+    <div id="view-dashboard" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-title">📊 Avancement par Pays (%)</div><canvas id="chartPays"></canvas></div>
+        <div class="chart-card"><div class="chart-title">📉 Distribution des Statuts</div><canvas id="chartStatuts"></canvas></div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">🌍 Tous les Pays — Vue Globale</div>
+        <div style="display:flex;gap:8px">
+          <select id="filterStatut" onchange="renderGlobalTable()" style="font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--g200)">
+            <option value="">Tous les statuts</option>
+            <option>Terminé</option><option>En cours</option><option>Bloqué</option><option>Non démarré</option>
+          </select>
+          <select id="filterPays" onchange="renderGlobalTable()" style="font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--g200)">
+            <option value="">Tous les pays</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="globalTable">
+          <thead><tr id="globalTableHead"></tr></thead>
+          <tbody id="globalTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAYS ════ -->
+    <div id="view-pays" class="view"><div id="paysContent"></div></div>
+
+    <!-- ════ ÉQUIPES ════ -->
+    <div id="view-equipes" class="view">
+      <div class="export-bar">
+        <button class="btn btn-primary" onclick="openModal('addEquipeModal')">+ Ajouter / Modifier équipe</button>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Pays</th><th>Coordinateur</th><th>Email</th><th>Superviseur</th><th>Nb Sup.</th><th>Nb Enquêteurs</th><th>Partenaire</th><th>Actions</th></tr></thead>
+        <tbody id="equipesTbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ════ REQUÊTES ════ -->
+    <div id="view-requetes" class="view">
+      <div class="export-bar">
+        <button class="btn btn-danger" onclick="openModal('addReqModal')">+ Nouvelle Requête</button>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <select id="filterReqPays" onchange="renderRequetes()" style="font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--g200)"><option value="">Tous pays</option></select>
+          <select id="filterReqStatut" onchange="renderRequetes()" style="font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--g200)">
+            <option value="">Tous statuts</option><option>Ouverte</option><option>En cours</option><option>Résolue</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi-card"><div class="kpi-label">Total Requêtes</div><div class="kpi-value" id="reqTotal">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Ouvertes</div><div class="kpi-value" id="reqOuvertes" style="color:var(--orange)">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Dépassé 48H</div><div class="kpi-value" id="reqDepasse" style="color:var(--red)">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Taux SLA 48H</div><div class="kpi-value" id="reqTaux" style="color:var(--green)">—</div></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>ID</th><th>Pays</th><th>Reçue</th><th>Limite 48H</th><th>Description</th><th>Priorité</th><th>Statut</th><th>Résolution</th><th>SLA</th><th>Actions</th></tr></thead>
+        <tbody id="reqTbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ════ KPIs ════ -->
+    <div id="view-kpis" class="view">
+      <div class="section-header">
+        <div class="section-title">📈 KPIs Qualité Terrain</div>
+        <select id="kpiFilterPays" onchange="renderKPIs()" style="font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--g200)"><option value="">Tous les pays</option></select>
+      </div>
+      <div id="kpiContent"></div>
+    </div>
+
+    <!-- ════ GESTION ════ -->
+    <div id="view-gestion" class="view">
+      <div class="manage-grid" id="mgGrid">
+        <div class="manage-card">
+          <h3>🌍 Gérer les Pays</h3>
+          <p>Ajouter ou supprimer des pays de la plateforme</p>
+          <button class="btn btn-primary btn-sm" id="mgBtnAddPays" style="margin-bottom:10px" onclick="openModal('addPaysModal')">+ Ajouter un pays</button>
+          <div class="item-list" id="mgPaysListBig"></div>
+        </div>
+        <div class="manage-card">
+          <h3>📋 Gérer les Étapes</h3>
+          <p>Ajouter ou supprimer des étapes du workflow</p>
+          <button class="btn btn-primary btn-sm" id="mgBtnAddEtape" style="margin-bottom:10px" onclick="openModal('addEtapeModal')">+ Ajouter une étape</button>
+          <div class="item-list" id="mgEtapesList"></div>
+        </div>
+        <div class="manage-card">
+          <h3>🗂️ Gérer les Onglets</h3>
+          <p>Ajouter des onglets personnalisés dans la navigation</p>
+          <button class="btn btn-primary btn-sm" id="mgBtnAddTab" style="margin-bottom:10px" onclick="openModal('addTabModal')">+ Ajouter un onglet</button>
+          <div class="item-list" id="mgTabsList"></div>
+        </div>
+        <div class="manage-card">
+          <h3>🔑 Comptes & Accès</h3>
+          <p>Gérer les utilisateurs, rôles et permissions d'accès à la plateforme</p>
+          <button class="btn btn-primary btn-sm" onclick="showView('comptes')">→ Gérer les comptes</button>
+        </div>
+        <div class="manage-card">
+          <h3>🗑️ Réinitialisation</h3>
+          <p>Effacer toutes les données et repartir de zéro</p>
+          <button class="btn btn-danger btn-sm" onclick="confirmReset()">⚠️ Réinitialiser tout</button>
+        </div>
+        <div class="manage-card">
+          <h3>💾 Sauvegarde HTML</h3>
+          <p>Télécharger ce fichier avec toutes les données intégrées dedans</p>
+          <button class="btn btn-orange btn-sm" onclick="exportSelfContained()">📥 Télécharger le fichier</button>
+          <p style="margin-top:8px;font-size:10px;color:var(--g400)">Le fichier téléchargé contiendra toutes vos données et fonctionnera hors-ligne.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ JOURNAL ════ -->
+    <div id="view-journal" class="view">
+      <div class="two-col">
+        <div>
+          <div class="section-title" style="margin-bottom:11px">📋 Historique des Modifications</div>
+          <div class="table-wrap" style="max-height:500px;overflow-y:auto">
+            <table><thead><tr><th>Date/Heure</th><th>Utilisateur</th><th>Pays</th><th>Action</th><th>Détail</th></tr></thead>
+            <tbody id="journalTbody"></tbody></table>
+          </div>
+        </div>
+        <div><div class="chart-card"><div class="chart-title">Activité par utilisateur</div><canvas id="chartJournal"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- ════ COMPTES & ACCÈS ════ -->
+    <div id="view-comptes" class="view">
+      <div id="comptesContent"></div>
+    </div>
+
+    <!-- ════ VUE CUSTOM ════ -->
+    <div id="view-custom" class="view"></div>
+
+  </div>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Add/Edit Data -->
+<div class="modal-overlay" id="addDataModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Saisir / Mettre à jour une Étape</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('addDataModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Pays *</label><select id="f_pays" onchange="updateEtapeOptions()"><option value="">— Sélectionner —</option></select></div>
+        <div class="form-group"><label>Étape *</label><select id="f_etape"><option value="">— Sélectionner un pays d'abord —</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Statut *</label>
+          <select id="f_statut"><option>Non démarré</option><option>En cours</option><option>Bloqué</option><option>Terminé</option></select></div>
+        <div class="form-group"><label>% Complétion</label><input type="number" id="f_pct" min="0" max="100" placeholder="0–100"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date Début</label><input type="date" id="f_debut"></div>
+        <div class="form-group"><label>Date Fin Prévue</label><input type="date" id="f_fin"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Responsable</label><input type="text" id="f_responsable" placeholder="Nom du responsable"></div>
+        <div class="form-group"><label>Date Fin Réelle</label><input type="date" id="f_fin_reel"></div>
+      </div>
+      <div class="form-row"><div class="form-group full"><label>Actions en cours</label><textarea id="f_actions" placeholder="Décrivez les actions en cours..."></textarea></div></div>
+      <div class="form-row"><div class="form-group full"><label>Points Critiques</label><textarea id="f_points" placeholder="Points critiques à surveiller..."></textarea></div></div>
+      <div class="form-row"><div class="form-group full"><label>Résolutions</label><textarea id="f_resolutions" placeholder="Résolutions apportées..."></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addDataModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEtape()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Pays -->
+<div class="modal-overlay" id="addPaysModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">🌍 Ajouter un Pays</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('addPaysModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:13px"><label>Nom du Pays *</label><input type="text" id="np_nom" placeholder="Ex: Sénégal"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Drapeau (emoji)</label><input type="text" id="np_flag" placeholder="🇸🇳" maxlength="4"></div>
+        <div class="form-group"><label>Couleur (hex)</label><input type="color" id="np_color" value="#4472C4" style="height:38px;padding:2px 4px;cursor:pointer"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addPaysModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="addPays()">✅ Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Étape -->
+<div class="modal-overlay" id="addEtapeModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">📋 Ajouter une Étape</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('addEtapeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:13px"><label>Nom de l'étape *</label><input type="text" id="ne_nom" placeholder="Ex: 9. Analyse des données"></div>
+      <div class="form-group"><label>Description</label><textarea id="ne_desc" placeholder="Description de cette étape..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addEtapeModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="addEtape()">✅ Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Tab -->
+<div class="modal-overlay" id="addTabModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">🗂️ Ajouter un Onglet Personnalisé</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('addTabModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:13px"><label>Nom de l'onglet *</label><input type="text" id="nt_nom" placeholder="Ex: Reporting, Notes, Contacts..."></div>
+      <div class="form-group" style="margin-bottom:13px">
+        <label>Icône (emoji)</label><input type="text" id="nt_icon" placeholder="📝" maxlength="4">
+      </div>
+      <div class="form-group"><label>Contenu / Notes initiales</label><textarea id="nt_content" rows="4" placeholder="Ajoutez du contenu pour cet onglet (optionnel)..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addTabModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="addTab()">✅ Créer l'onglet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Requête -->
+<div class="modal-overlay" id="addReqModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔔 Nouvelle Requête Client</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('addReqModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Pays *</label><select id="req_pays"><option value="">— Sélectionner —</option></select></div>
+        <div class="form-group"><label>Date Réception *</label><input type="date" id="req_date"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Priorité</label>
+          <select id="req_priorite"><option>Haute</option><option>Moyenne</option><option>Basse</option></select></div>
+        <div class="form-group"><label>Statut</label>
+          <select id="req_statut"><option>Ouverte</option><option>En cours</option><option>Résolue</option></select></div>
+      </div>
+      <div class="form-row"><div class="form-group full"><label>Description *</label><textarea id="req_desc" rows="3" placeholder="Décrivez la requête..."></textarea></div></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date Résolution</label><input type="date" id="req_resolution"></div>
+        <div class="form-group"><label>Responsable</label><input type="text" id="req_responsable" placeholder="Nom"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addReqModal')">Annuler</button>
+      <button class="btn btn-danger" onclick="saveRequete()">📌 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Équipe -->
+<div class="modal-overlay" id="addEquipeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👥 Équipe Pays</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('addEquipeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Pays *</label><select id="eq_pays"><option value="">— Sélectionner —</option></select></div>
+        <div class="form-group"><label>Coordinateur</label><input type="text" id="eq_coord"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email Coordinateur</label><input type="email" id="eq_email"></div>
+        <div class="form-group"><label>Superviseur Principal</label><input type="text" id="eq_sup"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Nb Superviseurs</label><input type="number" id="eq_nbsup" min="0"></div>
+        <div class="form-group"><label>Nb Enquêteurs</label><input type="number" id="eq_nbenq" min="0"></div>
+      </div>
+      <div class="form-row"><div class="form-group full"><label>Partenaire Local</label><input type="text" id="eq_partenaire"></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addEquipeModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEquipe()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">⬇️ Exporter les données</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('exportModal')">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-success" onclick="exportCSV()">📊 Exporter CSV (toutes données)</button>
+      <button class="btn btn-primary" onclick="exportJSON()">📄 Exporter JSON</button>
+      <button class="btn btn-orange" onclick="exportSelfContained(); closeModal('exportModal')">💾 Sauvegarder HTML (données intégrées)</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Confirmer</div>
+    <div class="confirm-msg" id="confirmMsg">Êtes-vous sûr ?</div>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Annuler</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Gantt Tooltip -->
+<div id="ganttTooltip">
+  <div class="tt-title" id="ttTitle"></div>
+  <div class="tt-grid" id="ttGrid"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// FIREBASE CONFIGURATION
+// 1. Creez un projet sur https://console.firebase.google.com
+// 2. Activez Firestore Database (mode test)
+// 3. Parametres du projet > Vos applis > Config Web SDK
+// 4. Remplacez les valeurs ci-dessous
+// ════════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD4dIEYWJ6ffbKeBgGnncSwOsHlwSIc-Lw",
+  authDomain: "world-poll-2026-e71d7.firebaseapp.com",
+  projectId: "world-poll-2026-e71d7",
+  storageBucket: "world-poll-2026-e71d7.firebasestorage.app",
+  messagingSenderId: "653594550532",
+  appId: "1:653594550532:web:1c8a66ee219da995ae3051"
+
+};
+
+// ════════════════════════════════════════════════════════════
+// CORE DATA — Will be overwritten by embedded save
+// ════════════════════════════════════════════════════════════
+const EMBEDDED_DATA = null; // EMBEDDED_DATA_PLACEHOLDER
+
+const DEFAULT_PAYS = ["Cameroun","Mali","Burkina Faso","Niger","Tchad","RD Congo","Congo Brazza","Gabon","Guinée","Togo","Bénin","Centrafrique","Mauritanie","Rwanda"];
+const DEFAULT_FLAGS = {"Cameroun":"🇨🇲","Mali":"🇲🇱","Burkina Faso":"🇧🇫","Niger":"🇳🇪","Tchad":"🇹🇩","RD Congo":"🇨🇩","Congo Brazza":"🇨🇬","Gabon":"🇬🇦","Guinée":"🇬🇳","Togo":"🇹🇬","Bénin":"🇧🇯","Centrafrique":"🇨🇫","Mauritanie":"🇲🇷","Rwanda":"🇷🇼"};
+const DEFAULT_COLORS = ["#4472C4","#ED7D31","#A9D18E","#FFC000","#5BA8A0","#BE4B48","#6B9BD2","#C55A11","#538135","#7B7B7B","#0070C0","#FF0000","#833C00","#375623"];
+const DEFAULT_ETAPES = ["1. Traduction","2. Présentation Check","3. Géolocalisation PSU","4. Sampling","5. Scripting","6. Formation","7. Terrain","8. Requêtes Client"];
+const DEFAULT_ETAPE_DESCS = {
+  "1. Traduction":"Réception et traduction des questionnaires en langues locales. Vérification de la conformité sémantique.",
+  "2. Présentation Check":"Montage dans Survey Togo. Vérification de la conformité questionnaire papier vs masque.",
+  "3. Géolocalisation PSU":"Réception et validation des GPS des PSU. Vérification des zones terrain.",
+  "4. Sampling":"Réception de l'échantillon. Vérification de la couverture nationale.",
+  "5. Scripting":"Programmation du masque Survey Togo. Vérification filtres et sauts.",
+  "6. Formation":"Recrutement, évaluation et formation des superviseurs et enquêteurs.",
+  "7. Terrain":"Collecte de données terrain dans les PSU. Contrôle qualité en temps réel.",
+  "8. Requêtes Client":"Gestion des requêtes client. Délai de réponse : 48H maximum."
+};
+const KPI_DEFS = [
+  {label:"Taux de remplissage des questionnaires",unit:"%",seuil:95,type:"higher"},
+  {label:"Taux de réponse par PSU",unit:"%",seuil:90,type:"higher"},
+  {label:"Taux d'incohérence logique",unit:"%",seuil:2,type:"lower"},
+  {label:"Taux de valeurs manquantes",unit:"%",seuil:1,type:"lower"},
+  {label:"Taux de doublons détectés",unit:"%",seuil:0.5,type:"lower"},
+  {label:"Taux d'anomalies GPS",unit:"%",seuil:3,type:"lower"},
+  {label:"Productivité enquêteur/jour",unit:"qst",seuil:8,type:"higher"},
+  {label:"Taux d'absentéisme terrain",unit:"%",seuil:5,type:"lower"},
+  {label:"Taux de rejet superviseur",unit:"%",seuil:5,type:"lower"},
+  {label:"Taux de respect délai 48H",unit:"%",seuil:100,type:"higher"},
+];
+
+// ════════════════════════════════════════════════════════════
+// PAGES DEFINITION & PERMISSIONS — déclarées ici pour être
+// disponibles avant initDB
+// ════════════════════════════════════════════════════════════
+const PAGES_DEF = [
+  { id: 'dashboard',  label: '📊 Dashboard Global',        actions: ['voir'] },
+  { id: 'pays',       label: '🌍 Pages Pays',              actions: ['voir','modifier','ajouter','supprimer'] },
+  { id: 'equipes',    label: '👥 Gestion Équipes',         actions: ['voir','modifier','ajouter','supprimer'] },
+  { id: 'requetes',   label: '🔔 Requêtes Client',         actions: ['voir','modifier','ajouter','supprimer'] },
+  { id: 'kpis',       label: '📈 KPIs Terrain',            actions: ['voir','modifier'] },
+  { id: 'gestion',    label: '⚙️ Gérer la Plateforme',     actions: ['voir','modifier','ajouter','supprimer'] },
+  { id: 'comptes',    label: '🔑 Comptes & Accès',         actions: ['voir','modifier','ajouter','supprimer'] },
+  { id: 'journal',    label: '📋 Journal des Modif.',      actions: ['voir'] },
+];
+
+function defaultPerms(role) {
+  const perms = {};
+  PAGES_DEF.forEach(p => {
+    if (role === 'admin') {
+      perms[p.id] = {};
+      p.actions.forEach(a => perms[p.id][a] = true);
+    } else {
+      perms[p.id] = {};
+      p.actions.forEach(a => perms[p.id][a] = a === 'voir');
+      if (p.id === 'gestion' || p.id === 'comptes') perms[p.id]['voir'] = false;
+    }
+  });
+  return perms;
+}
+
+const DEFAULT_ACCOUNTS = [
+  { login: 'joseph',  password: 'Jos#7842!Kx',  nom: 'Joseph',  avatar: 'JO', role: 'admin',  pays: null, perms: defaultPerms('admin') },
+  { login: 'prycile', password: 'Pry@3691$Wm',  nom: 'Prycile', avatar: 'PR', role: 'admin',  pays: null, perms: defaultPerms('admin') },
+  { login: 'red',     password: 'R3d!5274#Nq',  nom: 'Red',     avatar: 'RE', role: 'admin',  pays: null, perms: defaultPerms('admin') },
+  { login: 'fansi',   password: 'XYZ!5274#Nq',  nom: 'Fansi',   avatar: 'FA', role: 'invite', pays: null, perms: defaultPerms('invite') },
+];
+
+// Utilisateur connecté en session
+let SESSION_USER = null; // { login, nom, avatar, role, pays, perms }
+
+function getAccounts() {
+  return DB.accounts || DEFAULT_ACCOUNTS;
+}
+
+// ════════════════════════════════════════════════════════════
+// DB — Loaded from embedded data OR localStorage
+// ════════════════════════════════════════════════════════════
+let DB;
+
+function initDB() {
+  const db = {
+    pays: [...DEFAULT_PAYS],
+    flags: {...DEFAULT_FLAGS},
+    colors: [...DEFAULT_COLORS],
+    etapes: [...DEFAULT_ETAPES],
+    etapeDescs: {...DEFAULT_ETAPE_DESCS},
+    customTabs: [],
+    data: {},
+    requetes: [],
+    equipes: {},
+    kpis: {},
+    journal: [],
+    accounts: DEFAULT_ACCOUNTS,
+    terrainJournal: {},
+    currentUser: "Las",
+    version: 2
+  };
+  DEFAULT_PAYS.forEach(p => initPays(db, p));
+  return db;
+}
+
+function initPays(db, p) {
+  if (!db.data[p]) {
+    db.data[p] = {};
+    db.etapes.forEach(e => {
+      db.data[p][e] = {statut:"Non démarré",pct:0,debut:"",fin:"",finReel:"",responsable:"",actions:"",points:"",resolutions:""};
+    });
+  }
+  if (!db.equipes[p]) db.equipes[p] = {coordinateur:"",email:"",superviseur:"",nbSup:0,nbEnq:0,partenaire:""};
+  if (!db.kpis[p]) {
+    db.kpis[p] = {};
+    KPI_DEFS.forEach(k => db.kpis[p][k.label] = {valeur:0});
+  }
+}
+
+// Firebase references
+let _db = null;
+const FB_COL = 'sondagesDB';
+const FB_DOC = 'mainDB';
+
+// Charge depuis Firestore
+async function loadDBFromFirebase() {
+  try {
+    const snap = await _db.collection(FB_COL).doc(FB_DOC).get();
+    if (snap.exists) {
+      const raw = snap.data().payload;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.pays)       { parsed.pays=DEFAULT_PAYS; parsed.flags=DEFAULT_FLAGS; parsed.colors=DEFAULT_COLORS; }
+        if (!parsed.etapes)     parsed.etapes = DEFAULT_ETAPES;
+        if (!parsed.etapeDescs) parsed.etapeDescs = DEFAULT_ETAPE_DESCS;
+        if (!parsed.customTabs) parsed.customTabs = [];
+        if (!parsed.data)       parsed.data = parsed.etapes_data || {};
+        if (!parsed.accounts)      parsed.accounts = DEFAULT_ACCOUNTS;
+        if (!parsed.terrainJournal) parsed.terrainJournal = {};
+        return parsed;
+      }
+    }
+  } catch(e) { console.warn('Firebase load error:', e); }
+  return initDB();
+}
+
+// Fallback local
+function loadDBLocal() {
+  if (EMBEDDED_DATA) return EMBEDDED_DATA;
+  const stored = localStorage.getItem('sondagesDB_v2');
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (!parsed.pays)       { parsed.pays=DEFAULT_PAYS; parsed.flags=DEFAULT_FLAGS; parsed.colors=DEFAULT_COLORS; }
+      if (!parsed.etapes)     parsed.etapes = DEFAULT_ETAPES;
+      if (!parsed.etapeDescs) parsed.etapeDescs = DEFAULT_ETAPE_DESCS;
+      if (!parsed.customTabs) parsed.customTabs = [];
+      if (!parsed.data)       parsed.data = parsed.etapes_data || {};
+      if (!parsed.accounts)      parsed.accounts = DEFAULT_ACCOUNTS;
+      if (!parsed.terrainJournal) parsed.terrainJournal = {};
+      return parsed;
+    } catch(e) {}
+  }
+  return initDB();
+}
+
+DB = initDB(); // valeur temporaire — remplacee par Firebase au demarrage
+
+let _isSaving = false;
+async function save() {
+  // Mise a jour des slots
+  DB.pays.forEach(p => initPays(DB, p));
+  DB.etapes.forEach(e => DB.pays.forEach(p => {
+    if (!DB.data[p][e]) DB.data[p][e] = {statut:"Non démarré",pct:0,debut:"",fin:"",finReel:"",responsable:"",actions:"",points:"",resolutions:""};
+  }));
+  // Backup local (secours)
+  localStorage.setItem('sondagesDB_v2', JSON.stringify(DB));
+  // Sauvegarde principale : Firebase
+  if (_db) {
+    _isSaving = true;
+    try {
+      await _db.collection(FB_COL).doc(FB_DOC).set({
+        payload: JSON.stringify(DB),
+        updatedAt: new Date().toISOString()
+      });
+      document.getElementById('lastSync').textContent = 'Firebase ' + new Date().toLocaleTimeString('fr-FR');
+    } catch(e) {
+      console.warn('Firebase save error:', e);
+      document.getElementById('lastSync').textContent = 'Local (Firebase indisponible)';
+    }
+    setTimeout(() => { _isSaving = false; }, 2000);
+  } else {
+    document.getElementById('lastSync').textContent = new Date().toLocaleTimeString('fr-FR') + ' (local)';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// SELF-CONTAINED EXPORT — saves data into the HTML file itself
+// ════════════════════════════════════════════════════════════
+function exportSelfContained() {
+  const html = document.documentElement.outerHTML;
+  const dataStr = JSON.stringify(DB);
+  // Replace the placeholder with actual data
+  const updated = html.replace(
+    'const EMBEDDED_DATA = null; // EMBEDDED_DATA_PLACEHOLDER',
+    `const EMBEDDED_DATA = ${dataStr}; // EMBEDDED_DATA_PLACEHOLDER`
+  );
+  const blob = new Blob([updated], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SuiviSondages_${new Date().toISOString().split('T')[0]}.html`;
+  a.click();
+  toast('✅ Fichier HTML sauvegardé avec toutes les données !', 'success');
+}
+
+// ════════════════════════════════════════════════════════════
+// DATE HELPERS
+// ════════════════════════════════════════════════════════════
+function fmtDate(dt) {
+  if (!dt) return '—';
+  return new Date(dt).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function paysDateRange(pays) {
+  const ed = DB.data[pays] || {};
+  const debuts = DB.etapes.map(e => ed[e]?.debut).filter(Boolean).sort();
+  const fins   = DB.etapes.map(e => ed[e]?.fin).filter(Boolean).sort();
+  return {
+    debut: debuts.length ? debuts[0] : null,
+    fin:   fins.length   ? fins[fins.length - 1] : null
+  };
+}
+
+// ════════════════════════════════════════════════════════════
+// GANTT TOOLTIP
+// ════════════════════════════════════════════════════════════
+function showGanttTooltip(event, row) {
+  const etape       = row.dataset.etape || '';
+  const debut       = row.dataset.debut || '';
+  const fin         = row.dataset.fin   || '';
+  const finReel     = row.dataset.finreel || '';
+  const pct         = row.dataset.pct   || '0';
+  const statut      = row.dataset.statut || 'Non démarré';
+  const responsable = row.dataset.responsable || '';
+  const statusColors = {"Terminé":"#4ADE80","En cours":"#60A5FA","Bloqué":"#F87171","Non démarré":"#94A3B8"};
+  const col = statusColors[statut] || '#94A3B8';
+  document.getElementById('ttTitle').textContent = etape;
+  document.getElementById('ttGrid').innerHTML =
+    `<span class="tt-label">Statut</span>     <span class="tt-val" style="color:${col}">${statut}</span>
+     <span class="tt-label">Début</span>       <span class="tt-val">${fmtDate(debut)}</span>
+     <span class="tt-label">Fin prévue</span>  <span class="tt-val">${fmtDate(fin)}</span>
+     <span class="tt-label">Fin réelle</span>  <span class="tt-val">${fmtDate(finReel)}</span>
+     <span class="tt-label">Complétion</span>  <span class="tt-val">${pct} %</span>
+     ${responsable ? `<span class="tt-label">Responsable</span><span class="tt-val">${responsable}</span>` : ''}`;
+  document.getElementById('ganttTooltip').classList.add('visible');
+  moveGanttTooltip(event);
+}
+
+function moveGanttTooltip(event) {
+  const tt = document.getElementById('ganttTooltip');
+  const x = Math.min(event.clientX + 16, window.innerWidth  - tt.offsetWidth  - 14);
+  const y = Math.min(event.clientY - 14, window.innerHeight - tt.offsetHeight - 14);
+  tt.style.left = x + 'px';
+  tt.style.top  = y + 'px';
+}
+
+function hideGanttTooltip() {
+  document.getElementById('ganttTooltip').classList.remove('visible');
+}
+
+// ════════════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════════════
+function statusChip(s) {
+  const m = {"Terminé":"chip-green ✅","En cours":"chip-blue 🔄","Bloqué":"chip-red 🔴","Non démarré":"chip-gray ⚪"};
+  const [cls, icon] = (m[s]||"chip-gray ⚪").split(" ");
+  return `<span class="chip ${cls}">${icon} ${s}</span>`;
+}
+
+function addJournal(action, details, pays="") {
+  DB.journal.unshift({dt:new Date().toLocaleString('fr-FR'), user:DB.currentUser, pays, action, details});
+  if (DB.journal.length > 500) DB.journal.pop();
+  save();
+}
+
+function paysProgress(pays) {
+  if (!DB.data[pays] || DB.etapes.length === 0) return 0;
+  const etapes = DB.etapes.filter(e => DB.data[pays][e]);
+  if (etapes.length === 0) return 0;
+  const total = etapes.reduce((sum, e) => {
+    const ed = DB.data[pays][e];
+    if (ed.statut === "Terminé") return sum + 100;
+    return sum + (parseInt(ed.pct) || 0);
+  }, 0);
+  return Math.round(total / etapes.length);
+}
+
+function globalStats() {
+  let total=0, done=0, inprogress=0, blocked=0;
+  DB.pays.forEach(p => DB.etapes.forEach(e => {
+    total++;
+    const s = DB.data[p]?.[e]?.statut || "Non démarré";
+    if (s==="Terminé") done++;
+    else if (s==="En cours") inprogress++;
+    else if (s==="Bloqué") blocked++;
+  }));
+  return {total, done, inprogress, blocked, todo:total-done-inprogress-blocked};
+}
+
+function getColor(idx) { return DB.colors[idx % DB.colors.length] || "#4472C4"; }
+
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type?'toast-'+type:''} show`;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let confirmCb = null;
+function confirm2(icon, title, msg, cb, okLabel='Confirmer', okClass='btn-danger') {
+  document.getElementById('confirmIcon').textContent = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  const btn = document.getElementById('confirmOkBtn');
+  btn.textContent = okLabel; btn.className = 'btn '+okClass;
+  confirmCb = cb;
+  document.getElementById('confirmDialog').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmDialog').classList.remove('open'); confirmCb=null; }
+document.getElementById('confirmOkBtn').onclick = () => { if(confirmCb) confirmCb(); closeConfirm(); };
+
+// ════════════════════════════════════════════════════════════
+// SIDEBAR / NAV
+// ════════════════════════════════════════════════════════════
+function rebuildNav() {
+  // Pays list — filtré par accès utilisateur
+  const nav = document.getElementById('paysNav');
+  nav.innerHTML = '';
+  const visiblePays = DB.pays.filter(p => canSeePays(p));
+  visiblePays.forEach((p, i) => {
+    const globalIdx = DB.pays.indexOf(p);
+    const d = document.createElement('div');
+    d.className = 'pays-item';
+    d.id = `nav-pays-${p.replace(/\s/g,'_')}`;
+    const canDelPays = can('gestion','supprimer');
+    d.innerHTML = `<span class="pays-dot" style="background:${getColor(globalIdx)}"></span>${DB.flags[p]||'🌐'} ${p}${canDelPays ? `<button class="del-btn" onclick="deletePays(event,'${p.replace(/'/g,"\\'")}')">✕</button>` : ''}`;
+    d.onclick = (ev) => { if (!ev.target.classList.contains('del-btn')) showPays(p); };
+    nav.appendChild(d);
+  });
+
+  // Custom tabs
+  const cNav = document.getElementById('customNavItems');
+  cNav.innerHTML = '';
+  DB.customTabs.forEach(tab => {
+    const d = document.createElement('div');
+    d.className = 'nav-item';
+    d.id = `nav-tab-${tab.id}`;
+    d.innerHTML = `<span class="icon">${tab.icon||'📝'}</span> ${tab.nom}<button class="del-btn" onclick="deleteTab(event,'${tab.id}')">✕</button>`;
+    d.onclick = (ev) => { if (!ev.target.classList.contains('del-btn')) showCustomTab(tab.id); };
+    cNav.appendChild(d);
+  });
+
+  // Populate all selects
+  populateSelects();
+  updateMgLists();
+}
+
+function populateSelects() {
+  ['f_pays','req_pays','eq_pays','filterPays','filterReqPays','kpiFilterPays'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val = el.value;
+    el.innerHTML = id.startsWith('filter') || id === 'kpiFilterPays' ? '<option value="">Tous les pays</option>' : '<option value="">— Sélectionner —</option>';
+    DB.pays.forEach(p => el.add(new Option((DB.flags[p]||'')+' '+p, p)));
+    if (val) el.value = val;
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// VIEW ROUTING
+// ════════════════════════════════════════════════════════════
+let currentPaysView = null;
+
+function showView(name) {
+  // Vérification d'accès
+  if (!can(name, 'voir')) {
+    toast('🔒 Accès non autorisé', 'error');
+    return;
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item, .pays-item').forEach(n => n.classList.remove('active'));
+  const navMap = {dashboard:0, equipes:1, requetes:2, kpis:3, gestion:4, comptes:5, journal:6};
+  const idx = navMap[name];
+  if (idx !== undefined) document.querySelectorAll('#navItems .nav-item')[idx]?.classList.add('active');
+  const titles = {dashboard:"Dashboard Global", equipes:"Gestion Équipes", requetes:"Requêtes Client", kpis:"KPIs Terrain", gestion:"⚙️ Gérer la Plateforme", comptes:"🔑 Comptes & Accès", journal:"Journal des Modifications"};
+  document.getElementById('pageTitle').textContent = titles[name] || name;
+  currentPaysView = null;
+  if (name==='dashboard') renderDashboard();
+  else if (name==='equipes') renderEquipes();
+  else if (name==='requetes') renderRequetes();
+  else if (name==='kpis') renderKPIs();
+  else if (name==='journal') renderJournal();
+  else if (name==='gestion') renderGestion();
+  else if (name==='comptes') renderComptes();
+}
+
+function showPays(pays) {
+  if (!can('pays','voir') || !canSeePays(pays)) {
+    toast('🔒 Accès à ce pays non autorisé', 'error');
+    return;
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-pays').classList.add('active');
+  document.querySelectorAll('.nav-item, .pays-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`nav-pays-${pays.replace(/\s/g,'_')}`)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = `${DB.flags[pays]||'🌍'} ${pays}`;
+  currentPaysView = pays;
+  renderPays(pays);
+}
+
+function showCustomTab(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-custom').classList.add('active');
+  document.querySelectorAll('.nav-item, .pays-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`nav-tab-${id}`)?.classList.add('active');
+  const tab = DB.customTabs.find(t => t.id === id);
+  if (!tab) return;
+  document.getElementById('pageTitle').textContent = `${tab.icon||'📝'} ${tab.nom}`;
+  document.getElementById('view-custom').innerHTML = `
+    <div class="custom-view-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2>${tab.icon||'📝'} ${tab.nom}</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="deleteTab(null,'${id}')">🗑️ Supprimer cet onglet</button>
+        </div>
+      </div>
+      <p style="margin-bottom:14px">Utilisez cet espace librement pour vos notes, contacts, liens ou tout autre contenu lié à ce projet.</p>
+      <textarea class="custom-note-area" id="customNote_${id}" placeholder="Écrivez ici..." onchange="saveTabContent('${id}',this.value)" oninput="saveTabContent('${id}',this.value)">${tab.content||''}</textarea>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════════
+let chartPaysInst, chartStatutsInst, chartJournalInst;
+
+function renderDashboard() {
+  const stats = globalStats();
+  const pct = stats.total > 0 ? Math.round(stats.done/stats.total*100) : 0;
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Pays Couverts</div><div class="kpi-value">${DB.pays.length}</div><div class="kpi-sub">Afrique Subsaharienne</div></div>
+    <div class="kpi-card"><div class="kpi-label">Étapes Terminées</div><div class="kpi-value" style="color:var(--green)">${stats.done}</div><span class="kpi-badge badge-green">✅ sur ${stats.total}</span></div>
+    <div class="kpi-card"><div class="kpi-label">En Cours</div><div class="kpi-value" style="color:var(--blue)">${stats.inprogress}</div><span class="kpi-badge badge-blue">🔄 actives</span></div>
+    <div class="kpi-card"><div class="kpi-label">Bloquées</div><div class="kpi-value" style="color:var(--red)">${stats.blocked}</div><span class="kpi-badge badge-red">🔴 à traiter</span></div>
+    <div class="kpi-card"><div class="kpi-label">Avancement Global</div><div class="kpi-value">${pct}%</div><div class="prog-wrap" style="margin-top:8px"><div class="prog-bar" style="width:${pct}%;background:${pct>75?'var(--green)':pct>40?'var(--blue)':'var(--orange)'}"></div></div></div>`;
+  renderGlobalTable();
+  renderCharts();
+}
+
+function renderGlobalTable() {
+  const filterS = document.getElementById('filterStatut').value;
+  const filterP = document.getElementById('filterPays').value;
+
+  // Build header
+  const head = document.getElementById('globalTableHead');
+  head.innerHTML = '<th>Pays</th>' + DB.etapes.map(e => `<th title="${e}" style="max-width:90px;overflow:hidden;text-overflow:ellipsis">${e.replace(/^\d+\.\s/,'')}</th>`).join('') + '<th>Début</th><th>Fin prévue</th><th>Avancement</th><th>Statut</th><th>Action</th>';
+
+  const tbody = document.getElementById('globalTbody');
+  tbody.innerHTML = '';
+  DB.pays.filter(p => !filterP || p===filterP).forEach(p => {
+    const etapesData = DB.data[p] || {};
+    if (filterS && !DB.etapes.some(e => etapesData[e]?.statut === filterS)) return;
+    const pct = paysProgress(p);
+    const hasBlocked = DB.etapes.some(e => etapesData[e]?.statut === "Bloqué");
+    const globalStat = pct===100?"Terminé":hasBlocked?"Bloqué":pct>0?"En cours":"Non démarré";
+    const cells = DB.etapes.map(e => {
+      const st = etapesData[e]?.statut || "Non démarré";
+      const icons = {"Terminé":"✅","En cours":"🔄","Bloqué":"🔴","Non démarré":"⚪"};
+      const colors = {"Terminé":"#16A34A","En cours":"#2563EB","Bloqué":"#DC2626","Non démarré":"#94A3B8"};
+      return `<td style="text-align:center"><span title="${e}: ${st}" style="color:${colors[st]};font-size:15px;cursor:pointer" onclick="showPays('${p.replace(/'/g,"\\'")}')"> ${icons[st]}</span></td>`;
+    }).join('');
+    const bc = pct===100?'#16A34A':hasBlocked?'#DC2626':pct>0?'#2563EB':'#94A3B8';
+    const dr = paysDateRange(p);
+    const debutCell = dr.debut
+      ? `<td class="date-col"><span class="date-range-badge">📅 ${fmtDate(dr.debut)}</span></td>`
+      : `<td class="date-col"><span class="no-date">—</span></td>`;
+    const finCell = dr.fin
+      ? `<td class="date-col"><span class="date-range-badge">🏁 ${fmtDate(dr.fin)}</span></td>`
+      : `<td class="date-col"><span class="no-date">—</span></td>`;
+    tbody.innerHTML += `<tr>
+      <td style="font-weight:600;cursor:pointer;white-space:nowrap" onclick="showPays('${p.replace(/'/g,"\\'")}')">${DB.flags[p]||''} ${p}</td>
+      ${cells}
+      ${debutCell}
+      ${finCell}
+      <td><div style="min-width:75px"><div style="font-size:11px;font-weight:700;color:${bc};margin-bottom:2px">${pct}%</div><div class="prog-wrap"><div class="prog-bar" style="width:${pct}%;background:${bc}"></div></div></div></td>
+      <td>${statusChip(globalStat)}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="showPays('${p.replace(/'/g,"\\'")}')">Voir →</button></td>
+    </tr>`;
+  });
+}
+
+function renderCharts() {
+  const progData = DB.pays.map(p => paysProgress(p));
+  if (chartPaysInst) chartPaysInst.destroy();
+  chartPaysInst = new Chart(document.getElementById('chartPays').getContext('2d'), {
+    type:'bar',
+    data:{labels:DB.pays.map(p=>(DB.flags[p]||'')+p.split(' ')[0]), datasets:[{data:progData,backgroundColor:DB.pays.map((_,i)=>getColor(i)),borderRadius:4}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{max:100,ticks:{callback:v=>v+'%'}}},maintainAspectRatio:true}
+  });
+  const stats = globalStats();
+  if (chartStatutsInst) chartStatutsInst.destroy();
+  chartStatutsInst = new Chart(document.getElementById('chartStatuts').getContext('2d'), {
+    type:'doughnut',
+    data:{labels:['Terminé','En cours','Bloqué','Non démarré'],datasets:[{data:[stats.done,stats.inprogress,stats.blocked,stats.todo],backgroundColor:['#16A34A','#2563EB','#DC2626','#94A3B8'],borderWidth:0}]},
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},maintainAspectRatio:true}
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// VUE PAYS
+// ════════════════════════════════════════════════════════════
+function renderPays(pays) {
+  const d = DB.data[pays] || {};
+  const pct = paysProgress(pays);
+  const eq = DB.equipes[pays] || {};
+
+  const etapeCards = DB.etapes.map((e, i) => {
+    const ed = d[e] || {statut:"Non démarré",pct:0,responsable:""};
+    const sc = {"Terminé":"status-done","En cours":"status-inprogress","Bloqué":"status-blocked","Non démarré":"status-todo"}[ed.statut];
+    const bc = ed.statut==='Terminé'?'#16A34A':ed.statut==='Bloqué'?'#DC2626':'#2563EB';
+    const safeE = e.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    const safePays = pays.replace(/'/g,"\\'");
+    return `<div class="etape-card ${sc}" draggable="true" data-etape="${e.replace(/"/g,'&quot;')}" onclick="editEtape('${safePays}','${safeE}')">
+      <span class="drag-handle" title="Glisser pour réordonner">⠿</span>
+      <div class="etape-num" style="padding-left:14px">ÉTAPE ${i+1}</div>
+      <button class="del-etape-btn" onclick="event.stopPropagation();deleteEtapeFromPays('${safePays}','${safeE}')">✕ Suppr.</button>
+      <div class="etape-name">${e.replace(/^\d+\.\s/,'')}</div>
+      ${statusChip(ed.statut)}
+      <div class="prog-wrap" style="margin-top:7px"><div class="prog-bar" style="width:${ed.pct||0}%;background:${bc}"></div></div>
+      <div style="font-size:10px;color:var(--g400);margin-top:3px">${ed.pct||0}% · ${ed.responsable||'—'}</div>
+    </div>`;
+  }).join('');
+
+  // GANTT — plage dynamique basée sur les dates saisies dans les formulaires
+  const monthNames = ["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+  const allDates = DB.etapes.flatMap(e => [d[e]?.debut, d[e]?.fin].filter(Boolean));
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const minYear = allDates.length ? Math.min(...allDates.map(dt => new Date(dt).getFullYear())) : currentYear;
+  const maxYear = allDates.length ? Math.max(...allDates.map(dt => new Date(dt).getFullYear())) : currentYear;
+  let ganttCols = [];
+  for (let y = minYear; y <= Math.min(maxYear, minYear + 1); y++) {
+    for (let m = 0; m < 12; m++) {
+      const isToday = (y === now.getFullYear() && m === now.getMonth());
+      ganttCols.push({label: monthNames[m] + (minYear !== maxYear ? ' ' + String(y).slice(2) : ''), year: y, month: m, isToday});
+    }
+  }
+  const ganttRows = DB.etapes.map((e, i) => {
+    const ed = d[e] || {};
+    const safeEtape = e.replace(/"/g, '&quot;');
+    const safeResp  = (ed.responsable||'').replace(/"/g, '&quot;');
+    const cells = ganttCols.map(({year, month, isToday}) => {
+      let cls = 'gb-none';
+      if (ed.debut && ed.fin) {
+        const s=new Date(ed.debut), end=new Date(ed.fin), cd=new Date(year,month,15);
+        if (cd>=s && cd<=end) cls = ed.statut==="Terminé"?'gb-done':ed.statut==="Bloqué"?'gb-blocked':ed.statut==="En cours"?'gb-prog':'gb-todo';
+      } else if (ed.statut!=="Non démarré") {
+        if (month>=i && month<=i+1) cls = ed.statut==="Terminé"?'gb-done':ed.statut==="Bloqué"?'gb-blocked':'gb-prog';
+      }
+      const todayCls = isToday ? 'border-left:2px solid #2563EB;' : '';
+      return `<td class="gantt-cell" style="${todayCls}"><div class="gantt-bar ${cls}"></div></td>`;
+    }).join('');
+    return `<tr class="gantt-row-hover"
+      data-etape="${safeEtape}"
+      data-debut="${ed.debut||''}"
+      data-fin="${ed.fin||''}"
+      data-finreel="${ed.finReel||''}"
+      data-pct="${ed.pct||0}"
+      data-statut="${ed.statut||'Non démarré'}"
+      data-responsable="${safeResp}"
+      onmouseenter="showGanttTooltip(event,this)"
+      onmousemove="moveGanttTooltip(event)"
+      onmouseleave="hideGanttTooltip()">
+      <td class="gantt-label">${e.replace(/^\d+\.\s/,'')}</td>${cells}
+    </tr>`;
+  }).join('');
+
+  // Requêtes pays
+  const reqPays = DB.requetes.filter(r => r.pays === pays);
+  const reqRows = reqPays.length === 0
+    ? `<tr><td colspan="8" style="text-align:center;color:var(--g400);padding:16px">Aucune requête</td></tr>`
+    : reqPays.map(r => {
+        const lim = new Date(r.date); lim.setDate(lim.getDate()+2);
+        const res = r.resolution ? new Date(r.resolution) : null;
+        const sla = res ? (res<=lim?`<span class="chip chip-green">✅ Respecté</span>`:`<span class="chip chip-red">❌ Dépassé</span>`) : (new Date()>lim?`<span class="chip chip-orange">⚠️ Dépassé</span>`:`<span class="chip chip-blue">⏳ Attente</span>`);
+        return `<tr>
+          <td style="font-weight:700;font-size:11px">${r.id}</td>
+          <td style="font-size:11px">${r.date}</td>
+          <td style="font-size:11px">${lim.toLocaleDateString('fr-FR')}</td>
+          <td style="max-width:180px;font-size:11px">${r.desc}</td>
+          <td><span class="chip ${r.priorite==='Haute'?'chip-red':r.priorite==='Moyenne'?'chip-orange':'chip-gray'}">${r.priorite}</span></td>
+          <td>${statusChip(r.statut)}</td>
+          <td>${sla}</td>
+          <td>
+            ${r.statut!=="Résolue"?`<button class="btn btn-success btn-xs" onclick="resolveReq('${r.id}');renderPays('${pays.replace(/'/g,"\\'")}')" >✅</button>`:''} 
+            <button class="btn btn-danger btn-xs" onclick="deleteReq('${r.id}')">🗑️</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+  document.getElementById('paysContent').innerHTML = `
+    <div class="pays-header">
+      <div class="pays-flag">${DB.flags[pays]||'🌍'}</div>
+      <div style="flex:1">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:var(--navy)">${pays}</div>
+        <div style="font-size:11px;color:var(--g400);margin-top:2px">Coordinateur : <b>${eq.coordinateur||'—'}</b> &nbsp;·&nbsp; Partenaire : <b>${eq.partenaire||'—'}</b> &nbsp;·&nbsp; ${eq.nbEnq||0} enquêteurs</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:26px;font-weight:700;font-family:'Space Grotesk',sans-serif;color:${pct===100?'var(--green)':pct>50?'var(--blue)':'var(--orange)'}">${pct}%</div>
+        <div style="font-size:10px;color:var(--g400)">Avancement global</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-primary btn-sm" onclick="openAddDataForPays('${pays.replace(/'/g,"\\'")}')" >✏️ Saisir</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePays(null,'${pays.replace(/'/g,"\\'")}')">🗑️ Supprimer pays</button>
+      </div>
+    </div>
+
+    <div class="etapes-grid">${etapeCards}</div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="openModal('addEtapeModal')">+ Ajouter une étape</button>
+      <span class="etapes-sort-hint">⠿ Glissez-déposez les cartes pour réordonner les étapes</span>
+    </div>
+
+    <div class="gantt-wrap">
+      <div class="section-title" style="margin-bottom:12px">📅 Planning GANTT — ${pays} <span style="font-size:10px;font-weight:400;color:var(--g400);margin-left:8px">${minYear === maxYear ? minYear : minYear + ' – ' + maxYear}</span></div>
+      <table class="gantt-table">
+        <thead><tr><th class="gantt-th" style="text-align:left;padding-left:10px">Étape</th>${ganttCols.map(c=>`<th class="gantt-th" style="${c.isToday?'background:#EFF6FF;color:#1D4ED8;font-weight:700;border-top:2px solid #2563EB;':''} ">${c.label}${c.isToday?' 📍':''}</th>`).join('')}</tr></thead>
+        <tbody>${ganttRows}</tbody>
+      </table>
+      <div style="display:flex;gap:14px;margin-top:10px;font-size:10px;color:var(--g600);flex-wrap:wrap;align-items:center">
+        <span><span class="color-dot" style="background:#16A34A"></span> Terminé</span>
+        <span><span class="color-dot" style="background:#2563EB"></span> En cours</span>
+        <span><span class="color-dot" style="background:#DC2626"></span> Bloqué</span>
+        <span><span class="color-dot" style="background:#E2E8F0"></span> Non démarré</span>
+        <span style="margin-left:auto;font-style:italic;color:var(--g400)">💡 Survolez une ligne pour voir les dates et détails</span>
+      </div>
+    </div>
+
+    <div class="terrain-cal-wrap" id="terrainCalWrap_${pays.replace(/\s/g,'_')}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="section-title">📓 État d'avancement du terrain — Journal de bord</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:10px;color:var(--g400)">
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-right:3px"></span>Note
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--orange);margin-right:3px;margin-left:8px"></span>Point critique
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:3px;margin-left:8px"></span>Bloqué
+          </span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start">
+        <div>
+          <div class="terrain-cal-nav">
+            <button class="terrain-cal-btn" onclick="terrainCalPrev('${pays.replace(/'/g,"\\'")}')">‹</button>
+            <div class="terrain-cal-title" id="terrainCalTitle_${pays.replace(/\s/g,'_')}"></div>
+            <button class="terrain-cal-btn" onclick="terrainCalNext('${pays.replace(/'/g,"\\'")}')">›</button>
+            <button class="btn btn-secondary btn-sm" onclick="terrainCalGoToday('${pays.replace(/'/g,"\\'")}')">Aujourd'hui</button>
+          </div>
+          <div class="terrain-cal-grid" id="terrainCalGrid_${pays.replace(/\s/g,'_')}"></div>
+          <div class="terrain-timeline" id="terrainTimeline_${pays.replace(/\s/g,'_')}"></div>
+        </div>
+        <div class="terrain-note-panel" id="terrainNotePanel_${pays.replace(/\s/g,'_')}">
+          <div class="terrain-note-empty">📅 Cliquez sur un jour pour consulter ou saisir une note de terrain</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-title" style="margin-bottom:10px">📈 KPIs Qualité Terrain</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Indicateur</th><th>Valeur</th><th>Seuil</th><th>Statut</th><th></th></tr></thead>
+          <tbody>${KPI_DEFS.map(k => {
+            const kd = DB.kpis[pays]?.[k.label] || {valeur:0};
+            const ok = k.type==="higher"?kd.valeur>=k.seuil:kd.valeur<=k.seuil;
+            const st = kd.valeur===0?`<span class="chip chip-gray">⚪ N/A</span>`:ok?`<span class="chip chip-green">✅ OK</span>`:`<span class="chip chip-red">🔴 KO</span>`;
+            return `<tr><td style="font-size:11px">${k.label}</td><td style="text-align:center;font-weight:700">${kd.valeur} ${k.unit}</td><td style="text-align:center;color:var(--g400);font-size:11px">${k.type==='higher'?'≥':'≤'} ${k.seuil}</td><td>${st}</td><td><button class="btn btn-secondary btn-xs" onclick="editKPI('${pays.replace(/'/g,"\\'")}','${k.label.replace(/'/g,"\\'")}')">Saisir</button></td></tr>`;
+          }).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div class="section-title">🔔 Requêtes Client</div>
+          <button class="btn btn-danger btn-sm" onclick="openAddReqForPays('${pays.replace(/'/g,"\\'")}')">+ Requête</button>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Reçue</th><th>Limite</th><th>Description</th><th>Priorité</th><th>Statut</th><th>SLA</th><th></th></tr></thead>
+          <tbody>${reqRows}</tbody></table>
+        </div>
+      </div>
+    </div>`;
+  // Activer le drag-and-drop sur les cartes étapes
+  initEtapesDragDrop(pays);
+  // Initialiser le calendrier terrain
+  initTerrainCal(pays);
+}
+
+// ════════════════════════════════════════════════════════════
+// JOURNAL TERRAIN — Calendrier jour par jour
+// ════════════════════════════════════════════════════════════
+let _terrainCal = {}; // { pays: { year, month, selectedDate } }
+
+function terrainKey(pays) { return pays; }
+
+function getTerrainNotes(pays) {
+  if (!DB.terrainJournal) DB.terrainJournal = {};
+  if (!DB.terrainJournal[pays]) DB.terrainJournal[pays] = {};
+  return DB.terrainJournal[pays];
+}
+
+function initTerrainCal(pays) {
+  const now = new Date();
+  if (!_terrainCal[pays]) {
+    _terrainCal[pays] = { year: now.getFullYear(), month: now.getMonth(), selectedDate: null };
+  }
+  renderTerrainCal(pays);
+}
+
+function terrainCalPrev(pays) {
+  const c = _terrainCal[pays];
+  if (c.month === 0) { c.month = 11; c.year--; } else { c.month--; }
+  renderTerrainCal(pays);
+}
+
+function terrainCalNext(pays) {
+  const c = _terrainCal[pays];
+  if (c.month === 11) { c.month = 0; c.year++; } else { c.month++; }
+  renderTerrainCal(pays);
+}
+
+function terrainCalGoToday(pays) {
+  const now = new Date();
+  _terrainCal[pays].year = now.getFullYear();
+  _terrainCal[pays].month = now.getMonth();
+  renderTerrainCal(pays);
+}
+
+function renderTerrainCal(pays) {
+  const paysId = pays.replace(/\s/g,'_');
+  const c = _terrainCal[pays];
+  const notes = getTerrainNotes(pays);
+  const now = new Date();
+  const monthNames = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const dayNames = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+
+  // Title
+  const titleEl = document.getElementById(`terrainCalTitle_${paysId}`);
+  if (titleEl) titleEl.textContent = `${monthNames[c.month]} ${c.year}`;
+
+  // Build calendar grid
+  const firstDay = new Date(c.year, c.month, 1);
+  const lastDay  = new Date(c.year, c.month + 1, 0);
+  // Monday-first: 0=Mon ... 6=Sun
+  let startDow = firstDay.getDay(); // 0=Sun
+  startDow = startDow === 0 ? 6 : startDow - 1;
+
+  let html = dayNames.map(d => `<div class="cal-header-cell">${d}</div>`).join('');
+
+  // Empty cells before first day
+  for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty"></div>`;
+
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const dateStr = `${c.year}-${String(c.month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const note = notes[dateStr];
+    const isToday = (c.year === now.getFullYear() && c.month === now.getMonth() && day === now.getDate());
+    const isSelected = c.selectedDate === dateStr;
+    const hasNote = !!(note && (note.actions || note.points || note.resolutions));
+    const hasIssue = !!(note && note.points);
+    const hasBlocked = !!(note && note.statut === 'bloque');
+
+    let cls = 'cal-day';
+    if (isToday)    cls += ' today';
+    if (isSelected) cls += ' selected';
+    if (hasNote && hasBlocked)      cls += ' has-note has-blocked';
+    else if (hasNote && hasIssue)   cls += ' has-note has-issue';
+    else if (hasNote)               cls += ' has-note';
+
+    const dots = hasNote ? `<div class="cal-day-dots">
+      ${note.actions    ? '<div class="cal-dot cal-dot-green"></div>'  : ''}
+      ${note.points     ? '<div class="cal-dot cal-dot-orange"></div>' : ''}
+      ${note.resolutions? '<div class="cal-dot cal-dot-green" style="background:#7C3AED"></div>' : ''}
+    </div>` : '';
+
+    const preview = note?.actions
+      ? `<div class="cal-day-preview">${note.actions.substring(0,40)}</div>`
+      : '';
+
+    html += `<div class="${cls}" onclick="terrainSelectDay('${pays.replace(/'/g,"\\'")}','${dateStr}')">
+      <div class="cal-day-num">${day}</div>
+      ${dots}
+      ${preview}
+    </div>`;
+  }
+
+  const gridEl = document.getElementById(`terrainCalGrid_${paysId}`);
+  if (gridEl) gridEl.innerHTML = html;
+
+  // Render timeline for this month
+  renderTerrainTimeline(pays);
+
+  // If a date is selected, re-render panel
+  if (c.selectedDate) renderTerrainNotePanel(pays, c.selectedDate);
+}
+
+function terrainSelectDay(pays, dateStr) {
+  _terrainCal[pays].selectedDate = dateStr;
+  renderTerrainCal(pays);
+  renderTerrainNotePanel(pays, dateStr);
+}
+
+function renderTerrainNotePanel(pays, dateStr) {
+  const paysId = pays.replace(/\s/g,'_');
+  const panel = document.getElementById(`terrainNotePanel_${paysId}`);
+  if (!panel) return;
+
+  const notes = getTerrainNotes(pays);
+  const note = notes[dateStr] || {};
+  const canEdit = can('pays','modifier');
+
+  // Format date nicely
+  const d = new Date(dateStr + 'T12:00:00');
+  const dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+  const monthNames = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const label = `${dayNames[d.getDay()]} ${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+
+  const statutOpts = [
+    {val:'', label:'— Aucun statut —'},
+    {val:'ok', label:'✅ Journée normale'},
+    {val:'attention', label:"⚠️ Points d'attention"},
+    {val:'bloque', label:'🔴 Journée bloquée'},
+  ];
+
+  const safePays = pays.replace(/'/g,"\\'");
+
+  panel.innerHTML = `
+    <div class="terrain-note-date">
+      📅 ${label}
+      ${note.statut ? `<span class="chip ${note.statut==='ok'?'chip-green':note.statut==='bloque'?'chip-red':'chip-orange'}" style="font-size:10px;margin-left:auto">${statutOpts.find(s=>s.val===note.statut)?.label||''}</span>` : ''}
+    </div>
+    <div class="terrain-note-fields">
+      ${canEdit ? `
+      <div>
+        <div class="terrain-field-label">🔷 Statut de la journée</div>
+        <select id="tn_statut_${paysId}" style="width:100%;padding:7px 10px;border:1.5px solid var(--g200);border-radius:7px;font-family:inherit;font-size:12.5px;outline:none;">
+          ${statutOpts.map(s=>`<option value="${s.val}" ${note.statut===s.val?'selected':''}>${s.label}</option>`).join('')}
+        </select>
+      </div>` : note.statut ? `<div><div class="terrain-field-label">🔷 Statut</div><div style="font-size:12.5px">${statutOpts.find(s=>s.val===note.statut)?.label||'—'}</div></div>` : ''}
+
+      <div>
+        <div class="terrain-field-label">🟢 Actions en cours</div>
+        ${canEdit
+          ? `<textarea class="terrain-textarea" id="tn_actions_${paysId}" placeholder="Décrivez les actions menées ce jour...">${note.actions||''}</textarea>`
+          : `<div style="font-size:12.5px;color:var(--g700);white-space:pre-wrap;min-height:40px">${note.actions||'<span style="color:var(--g400);font-style:italic">Aucune note</span>'}</div>`
+        }
+      </div>
+      <div>
+        <div class="terrain-field-label">🟠 Points critiques / Difficultés</div>
+        ${canEdit
+          ? `<textarea class="terrain-textarea" id="tn_points_${paysId}" placeholder="Points critiques ou difficultés rencontrées...">${note.points||''}</textarea>`
+          : `<div style="font-size:12.5px;color:var(--g700);white-space:pre-wrap;min-height:40px">${note.points||'<span style="color:var(--g400);font-style:italic">Aucun point critique</span>'}</div>`
+        }
+      </div>
+      <div>
+        <div class="terrain-field-label">🟣 Résolutions / Pistes de résolution</div>
+        ${canEdit
+          ? `<textarea class="terrain-textarea" id="tn_resolutions_${paysId}" placeholder="Résolutions apportées ou pistes envisagées...">${note.resolutions||''}</textarea>`
+          : `<div style="font-size:12.5px;color:var(--g700);white-space:pre-wrap;min-height:40px">${note.resolutions||'<span style="color:var(--g400);font-style:italic">Aucune résolution</span>'}</div>`
+        }
+      </div>
+      ${canEdit ? `
+      <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px">
+        ${note.actions || note.points || note.resolutions || note.statut
+          ? `<button class="btn btn-danger btn-sm" onclick="deleteTerrainNote('${safePays}','${dateStr}')">🗑️ Effacer</button>`
+          : ''}
+        <button class="btn btn-primary btn-sm" onclick="saveTerrainNote('${safePays}','${dateStr}')">💾 Enregistrer</button>
+      </div>` : ''}
+    </div>`;
+}
+
+function saveTerrainNote(pays, dateStr) {
+  const paysId = pays.replace(/\s/g,'_');
+  if (!DB.terrainJournal) DB.terrainJournal = {};
+  if (!DB.terrainJournal[pays]) DB.terrainJournal[pays] = {};
+
+  const statut     = document.getElementById(`tn_statut_${paysId}`)?.value || '';
+  const actions    = document.getElementById(`tn_actions_${paysId}`)?.value.trim() || '';
+  const points     = document.getElementById(`tn_points_${paysId}`)?.value.trim() || '';
+  const resolutions= document.getElementById(`tn_resolutions_${paysId}`)?.value.trim() || '';
+
+  if (!statut && !actions && !points && !resolutions) {
+    delete DB.terrainJournal[pays][dateStr];
+  } else {
+    DB.terrainJournal[pays][dateStr] = { statut, actions, points, resolutions, updatedAt: new Date().toISOString(), updatedBy: DB.currentUser };
+  }
+
+  addJournal('Note terrain', `${pays} — ${dateStr}`, pays);
+  renderTerrainCal(pays);
+  toast('✅ Note de terrain enregistrée', 'success');
+}
+
+function deleteTerrainNote(pays, dateStr) {
+  confirm2('🗑️','Effacer la note',`Effacer la note du ${dateStr} pour ${pays} ?`, () => {
+    if (DB.terrainJournal?.[pays]?.[dateStr]) delete DB.terrainJournal[pays][dateStr];
+    addJournal('Note terrain effacée', `${pays} — ${dateStr}`, pays);
+    _terrainCal[pays].selectedDate = null;
+    renderTerrainCal(pays);
+    const paysId = pays.replace(/\s/g,'_');
+    const panel = document.getElementById(`terrainNotePanel_${paysId}`);
+    if (panel) panel.innerHTML = `<div class="terrain-note-empty">📅 Cliquez sur un jour pour consulter ou saisir une note de terrain</div>`;
+    toast('🗑️ Note effacée', 'error');
+  });
+}
+
+function renderTerrainTimeline(pays) {
+  const paysId = pays.replace(/\s/g,'_');
+  const tl = document.getElementById(`terrainTimeline_${paysId}`);
+  if (!tl) return;
+
+  const notes = getTerrainNotes(pays);
+  const c = _terrainCal[pays];
+
+  // Get notes for current month, sorted desc
+  const prefix = `${c.year}-${String(c.month+1).padStart(2,'0')}`;
+  const monthNotes = Object.entries(notes)
+    .filter(([k]) => k.startsWith(prefix) && (notes[k].actions || notes[k].points || notes[k].resolutions))
+    .sort(([a],[b]) => b.localeCompare(a));
+
+  if (monthNotes.length === 0) {
+    tl.innerHTML = `<div style="text-align:center;padding:12px;color:var(--g400);font-size:11.5px;font-style:italic">Aucune note ce mois-ci</div>`;
+    return;
+  }
+
+  const statusMap = { ok:'chip-green', attention:'chip-orange', bloque:'chip-red' };
+  const statusLabel = { ok:'✅ Normale', attention:'⚠️ Attention', bloque:'🔴 Bloquée' };
+  const d_names = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+  const monthNames = ["jan","fév","mar","avr","mai","jun","jul","aoû","sep","oct","nov","déc"];
+
+  tl.innerHTML = `<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-top:10px;border-top:1px solid var(--g200)">Récapitulatif du mois</div>` +
+    monthNotes.map(([dateStr, note]) => {
+      const d = new Date(dateStr + 'T12:00:00');
+      const label = `${d_names[d.getDay()]} ${d.getDate()} ${monthNames[d.getMonth()]}`;
+      return `<div class="terrain-tl-item" style="cursor:pointer" onclick="terrainSelectDay('${pays.replace(/'/g,"\\'")}','${dateStr}')">
+        <div class="terrain-tl-date">${label}</div>
+        <div class="terrain-tl-body">
+          ${note.statut ? `<span class="chip ${statusMap[note.statut]||'chip-gray'} terrain-tl-badge" style="font-size:10px;margin-bottom:5px">${statusLabel[note.statut]||note.statut}</span>` : ''}
+          ${note.actions    ? `<div class="terrain-tl-text"><b style="color:var(--green)">▶</b> ${note.actions.substring(0,80)}${note.actions.length>80?'…':''}</div>` : ''}
+          ${note.points     ? `<div class="terrain-tl-text"><b style="color:var(--orange)">⚠</b> ${note.points.substring(0,60)}${note.points.length>60?'…':''}</div>` : ''}
+          ${note.resolutions? `<div class="terrain-tl-text"><b style="color:#7C3AED">✦</b> ${note.resolutions.substring(0,60)}${note.resolutions.length>60?'…':''}</div>` : ''}
+          ${note.updatedBy  ? `<div style="font-size:9.5px;color:var(--g400);margin-top:3px">Saisi par ${note.updatedBy}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// DRAG & DROP — Réordonner les étapes
+// ════════════════════════════════════════════════════════════
+function initEtapesDragDrop(pays) {
+  const grid = document.querySelector('.etapes-grid');
+  if (!grid) return;
+  let dragSrc = null;
+
+  grid.querySelectorAll('.etape-card').forEach(card => {
+    card.addEventListener('dragstart', function(e) {
+      dragSrc = this;
+      this.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', this.dataset.etape);
+    });
+
+    card.addEventListener('dragend', function() {
+      this.classList.remove('dragging');
+      grid.querySelectorAll('.etape-card').forEach(c => c.classList.remove('drag-over'));
+      dragSrc = null;
+    });
+
+    card.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (dragSrc && this !== dragSrc) {
+        grid.querySelectorAll('.etape-card').forEach(c => c.classList.remove('drag-over'));
+        this.classList.add('drag-over');
+      }
+    });
+
+    card.addEventListener('dragleave', function() {
+      this.classList.remove('drag-over');
+    });
+
+    card.addEventListener('drop', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!dragSrc || this === dragSrc) return;
+      const srcEtape = dragSrc.dataset.etape;
+      const dstEtape = this.dataset.etape;
+      const srcIdx = DB.etapes.indexOf(srcEtape);
+      const dstIdx = DB.etapes.indexOf(dstEtape);
+      if (srcIdx > -1 && dstIdx > -1 && srcIdx !== dstIdx) {
+        DB.etapes.splice(srcIdx, 1);
+        DB.etapes.splice(dstIdx, 0, srcEtape);
+        addJournal('Étapes réordonnées', `"${srcEtape}" → position ${dstIdx + 1}`, pays);
+        renderPays(pays);
+        toast('✅ Ordre des étapes mis à jour', 'success');
+      }
+    });
+  });
+
+  // Empêcher que le click sur une carte déclenche l'édition lors d'un drop
+  grid.addEventListener('dragover', e => e.preventDefault());
+  grid.addEventListener('drop', e => e.preventDefault());
+}
+
+// ════════════════════════════════════════════════════════════
+// ADD / DELETE PAYS
+// ════════════════════════════════════════════════════════════
+function addPays() {
+  const nom = document.getElementById('np_nom').value.trim();
+  if (!nom) { toast('Nom du pays requis', 'error'); return; }
+  if (DB.pays.includes(nom)) { toast('Ce pays existe déjà', 'error'); return; }
+  const flag = document.getElementById('np_flag').value.trim() || '🌐';
+  const color = document.getElementById('np_color').value || '#4472C4';
+  DB.pays.push(nom);
+  DB.flags[nom] = flag;
+  DB.colors.push(color);
+  initPays(DB, nom);
+  addJournal('Pays ajouté', nom);
+  closeModal('addPaysModal');
+  document.getElementById('np_nom').value = ''; document.getElementById('np_flag').value = '';
+  rebuildNav();
+  toast(`✅ ${flag} ${nom} ajouté !`, 'success');
+  if (document.getElementById('view-gestion').classList.contains('active')) renderGestion();
+}
+
+function deletePays(ev, pays) {
+  if (ev) ev.stopPropagation();
+  confirm2('🗑️','Supprimer le pays',`Supprimer "${pays}" et toutes ses données ? Cette action est irréversible.`, () => {
+    const idx = DB.pays.indexOf(pays);
+    if (idx > -1) { DB.pays.splice(idx,1); DB.colors.splice(idx,1); }
+    delete DB.flags[pays]; delete DB.data[pays]; delete DB.equipes[pays]; delete DB.kpis[pays];
+    DB.requetes = DB.requetes.filter(r => r.pays !== pays);
+    addJournal('Pays supprimé', pays);
+    rebuildNav();
+    showView('dashboard');
+    toast(`🗑️ ${pays} supprimé`, 'error');
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// ADD / DELETE ÉTAPES
+// ════════════════════════════════════════════════════════════
+function addEtape() {
+  const nom = document.getElementById('ne_nom').value.trim();
+  if (!nom) { toast('Nom de l\'étape requis', 'error'); return; }
+  if (DB.etapes.includes(nom)) { toast('Cette étape existe déjà', 'error'); return; }
+  const desc = document.getElementById('ne_desc').value.trim();
+  DB.etapes.push(nom);
+  DB.etapeDescs[nom] = desc;
+  DB.pays.forEach(p => {
+    if (!DB.data[p][nom]) DB.data[p][nom] = {statut:"Non démarré",pct:0,debut:"",fin:"",finReel:"",responsable:"",actions:"",points:"",resolutions:""};
+  });
+  addJournal('Étape ajoutée', nom);
+  closeModal('addEtapeModal');
+  document.getElementById('ne_nom').value = ''; document.getElementById('ne_desc').value = '';
+  toast(`✅ Étape "${nom}" ajoutée !`, 'success');
+  if (currentPaysView) renderPays(currentPaysView);
+  if (document.getElementById('view-gestion').classList.contains('active')) renderGestion();
+}
+
+function deleteEtape(etape) {
+  confirm2('🗑️','Supprimer l\'étape',`Supprimer "${etape}" pour tous les pays ? Toutes les données associées seront perdues.`, () => {
+    const idx = DB.etapes.indexOf(etape);
+    if (idx > -1) DB.etapes.splice(idx, 1);
+    delete DB.etapeDescs[etape];
+    DB.pays.forEach(p => delete DB.data[p]?.[etape]);
+    addJournal('Étape supprimée', etape);
+    save();
+    rebuildNav();
+    if (currentPaysView) renderPays(currentPaysView);
+    if (document.getElementById('view-gestion').classList.contains('active')) renderGestion();
+    if (document.getElementById('view-dashboard').classList.contains('active')) renderDashboard();
+    toast(`🗑️ Étape "${etape}" supprimée`, 'error');
+  });
+}
+
+function deleteEtapeFromPays(pays, etape) {
+  confirm2('🗑️','Supprimer cette étape',`Supprimer "${etape}" pour ${pays} uniquement ? (Pour tous les pays, utilisez Gérer la Plateforme)`, () => {
+    delete DB.data[pays][etape];
+    addJournal('Étape retirée du pays', `${etape} retiré de ${pays}`, pays);
+    save();
+    renderPays(pays);
+    toast(`Étape retirée de ${pays}`, 'error');
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// ADD / DELETE ONGLETS PERSONNALISÉS
+// ════════════════════════════════════════════════════════════
+function addTab() {
+  const nom = document.getElementById('nt_nom').value.trim();
+  if (!nom) { toast('Nom de l\'onglet requis', 'error'); return; }
+  const icon = document.getElementById('nt_icon').value.trim() || '📝';
+  const content = document.getElementById('nt_content').value;
+  const id = 'tab_' + Date.now();
+  DB.customTabs.push({id, nom, icon, content});
+  addJournal('Onglet créé', nom);
+  closeModal('addTabModal');
+  document.getElementById('nt_nom').value = ''; document.getElementById('nt_icon').value = ''; document.getElementById('nt_content').value = '';
+  rebuildNav();
+  toast(`✅ Onglet "${nom}" créé !`, 'success');
+  showCustomTab(id);
+  if (document.getElementById('view-gestion').classList.contains('active')) renderGestion();
+}
+
+function deleteTab(ev, id) {
+  if (ev) ev.stopPropagation();
+  const tab = DB.customTabs.find(t => t.id === id);
+  if (!tab) return;
+  confirm2('🗑️','Supprimer l\'onglet',`Supprimer l'onglet "${tab.nom}" et son contenu ?`, () => {
+    DB.customTabs = DB.customTabs.filter(t => t.id !== id);
+    addJournal('Onglet supprimé', tab.nom);
+    rebuildNav();
+    showView('dashboard');
+    toast(`🗑️ Onglet "${tab.nom}" supprimé`, 'error');
+    if (document.getElementById('view-gestion').classList.contains('active')) renderGestion();
+  });
+}
+
+function saveTabContent(id, content) {
+  const tab = DB.customTabs.find(t => t.id === id);
+  if (tab) { tab.content = content; save(); }
+}
+
+// ════════════════════════════════════════════════════════════
+// ÉTAPE DATA
+// ════════════════════════════════════════════════════════════
+function updateEtapeOptions() {
+  const pays = document.getElementById('f_pays').value;
+  const sel = document.getElementById('f_etape');
+  sel.innerHTML = '<option value="">— Sélectionner —</option>';
+  if (pays) DB.etapes.forEach(e => sel.add(new Option(e, e)));
+}
+
+function saveEtape() {
+  const pays = document.getElementById('f_pays').value;
+  const etape = document.getElementById('f_etape').value;
+  if (!pays || !etape) { toast('Pays et étape requis', 'error'); return; }
+  if (!DB.data[pays]) DB.data[pays] = {};
+  const old = DB.data[pays][etape]?.statut || 'Non démarré';
+  DB.data[pays][etape] = {
+    statut:document.getElementById('f_statut').value,
+    pct:parseInt(document.getElementById('f_pct').value)||0,
+    debut:document.getElementById('f_debut').value,
+    fin:document.getElementById('f_fin').value,
+    finReel:document.getElementById('f_fin_reel').value,
+    responsable:document.getElementById('f_responsable').value,
+    actions:document.getElementById('f_actions').value,
+    points:document.getElementById('f_points').value,
+    resolutions:document.getElementById('f_resolutions').value
+  };
+  addJournal('Étape mise à jour', `${pays} / ${etape} → ${DB.data[pays][etape].statut} (était: ${old})`, pays);
+  closeModal('addDataModal');
+  toast('✅ Sauvegardé !', 'success');
+  // Rafraîchir la vue pays (Gantt + taux d'avancement) si ouverte
+  if (currentPaysView === pays) renderPays(pays);
+  // Toujours rafraîchir le dashboard pour mettre à jour les graphiques globaux
+  if (document.getElementById('view-dashboard').classList.contains('active')) {
+    renderDashboard();
+  } else {
+    // Même hors dashboard, on recalcule les charts pour qu'ils soient à jour au retour
+    const progData = DB.pays.map(p => paysProgress(p));
+    if (chartPaysInst) { chartPaysInst.data.datasets[0].data = progData; chartPaysInst.update(); }
+    const stats = globalStats();
+    if (chartStatutsInst) { chartStatutsInst.data.datasets[0].data = [stats.done,stats.inprogress,stats.blocked,stats.todo]; chartStatutsInst.update(); }
+  }
+}
+
+function editEtape(pays, etape) {
+  document.getElementById('f_pays').value = pays; updateEtapeOptions();
+  document.getElementById('f_etape').value = etape;
+  const d = DB.data[pays]?.[etape] || {};
+  document.getElementById('f_statut').value = d.statut||'Non démarré';
+  document.getElementById('f_pct').value = d.pct||0;
+  document.getElementById('f_debut').value = d.debut||'';
+  document.getElementById('f_fin').value = d.fin||'';
+  document.getElementById('f_fin_reel').value = d.finReel||'';
+  document.getElementById('f_responsable').value = d.responsable||'';
+  document.getElementById('f_actions').value = d.actions||'';
+  document.getElementById('f_points').value = d.points||'';
+  document.getElementById('f_resolutions').value = d.resolutions||'';
+  openModal('addDataModal');
+}
+
+function openAddDataForPays(pays) {
+  document.getElementById('f_pays').value = pays; updateEtapeOptions();
+  ['f_statut','f_pct','f_debut','f_fin','f_fin_reel','f_responsable','f_actions','f_points','f_resolutions'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=el.tagName==='SELECT'?el.options[0].value:'';});
+  openModal('addDataModal');
+}
+
+// ════════════════════════════════════════════════════════════
+// ÉQUIPES
+// ════════════════════════════════════════════════════════════
+function renderEquipes() {
+  document.getElementById('equipesTbody').innerHTML = DB.pays.map(p => {
+    const e = DB.equipes[p]||{};
+    return `<tr>
+      <td><b>${DB.flags[p]||''} ${p}</b></td>
+      <td>${e.coordinateur||'—'}</td>
+      <td><a href="mailto:${e.email}" style="color:var(--blue)">${e.email||'—'}</a></td>
+      <td>${e.superviseur||'—'}</td>
+      <td style="text-align:center">${e.nbSup||0}</td>
+      <td style="text-align:center">${e.nbEnq||0}</td>
+      <td>${e.partenaire||'—'}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="editEquipe('${p.replace(/'/g,"\\'")}')" >✏️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function saveEquipe() {
+  const pays = document.getElementById('eq_pays').value;
+  if (!pays) { toast('Sélectionnez un pays', 'error'); return; }
+  DB.equipes[pays] = {
+    coordinateur:document.getElementById('eq_coord').value,
+    email:document.getElementById('eq_email').value,
+    superviseur:document.getElementById('eq_sup').value,
+    nbSup:parseInt(document.getElementById('eq_nbsup').value)||0,
+    nbEnq:parseInt(document.getElementById('eq_nbenq').value)||0,
+    partenaire:document.getElementById('eq_partenaire').value
+  };
+  addJournal('Équipe mise à jour', `Coordinateur: ${DB.equipes[pays].coordinateur}`, pays);
+  closeModal('addEquipeModal'); renderEquipes(); toast('✅ Équipe mise à jour', 'success');
+}
+
+function editEquipe(pays) {
+  document.getElementById('eq_pays').value = pays;
+  const e = DB.equipes[pays]||{};
+  document.getElementById('eq_coord').value = e.coordinateur||'';
+  document.getElementById('eq_email').value = e.email||'';
+  document.getElementById('eq_sup').value = e.superviseur||'';
+  document.getElementById('eq_nbsup').value = e.nbSup||0;
+  document.getElementById('eq_nbenq').value = e.nbEnq||0;
+  document.getElementById('eq_partenaire').value = e.partenaire||'';
+  openModal('addEquipeModal');
+}
+
+// ════════════════════════════════════════════════════════════
+// REQUÊTES
+// ════════════════════════════════════════════════════════════
+function renderRequetes() {
+  const fP = document.getElementById('filterReqPays').value;
+  const fS = document.getElementById('filterReqStatut').value;
+  const now = new Date();
+  let ouvertes=0, depasse=0, resolues=0, totalRes=0;
+  DB.requetes.forEach(r => {
+    const lim = new Date(r.date); lim.setDate(lim.getDate()+2);
+    if (r.statut!=="Résolue") ouvertes++;
+    if (r.statut!=="Résolue" && now>lim) depasse++;
+    if (r.statut==="Résolue") { totalRes++; if (new Date(r.resolution)<=lim) resolues++; }
+  });
+  document.getElementById('reqTotal').textContent = DB.requetes.length;
+  document.getElementById('reqOuvertes').textContent = ouvertes;
+  document.getElementById('reqDepasse').textContent = depasse;
+  document.getElementById('reqTaux').textContent = totalRes ? Math.round(resolues/totalRes*100)+'%' : '—';
+
+  const reqs = DB.requetes.filter(r => (!fP||r.pays===fP)&&(!fS||r.statut===fS));
+  const tbody = document.getElementById('reqTbody');
+  if (!reqs.length) { tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--g400);padding:18px">Aucune requête trouvée</td></tr>`; return; }
+  tbody.innerHTML = reqs.map(r => {
+    const lim = new Date(r.date); lim.setDate(lim.getDate()+2);
+    const res = r.resolution ? new Date(r.resolution) : null;
+    const sla = res?(res<=lim?`<span class="chip chip-green">✅ Respecté</span>`:`<span class="chip chip-red">❌ Dépassé</span>`):(now>lim?`<span class="chip chip-orange">⚠️ Dépassé</span>`:`<span class="chip chip-blue">⏳ Attente</span>`);
+    return `<tr class="${!res&&now>lim?'req-urgent':''}">
+      <td style="font-weight:700;font-size:11px">${r.id}</td>
+      <td style="white-space:nowrap">${DB.flags[r.pays]||''} <b>${r.pays}</b></td>
+      <td style="font-size:11px">${r.date}</td>
+      <td style="font-size:11px">${lim.toLocaleDateString('fr-FR')}</td>
+      <td style="max-width:220px;font-size:12px">${r.desc}</td>
+      <td><span class="chip ${r.priorite==='Haute'?'chip-red':r.priorite==='Moyenne'?'chip-orange':'chip-gray'}">${r.priorite}</span></td>
+      <td>${statusChip(r.statut)}</td>
+      <td style="font-size:11px">${r.resolution||'—'}</td>
+      <td>${sla}</td>
+      <td style="white-space:nowrap">
+        ${r.statut!=="Résolue"?`<button class="btn btn-success btn-xs" onclick="resolveReq('${r.id}')">✅</button> `:''}
+        <button class="btn btn-danger btn-xs" onclick="deleteReq('${r.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function saveRequete() {
+  const pays = document.getElementById('req_pays').value;
+  const date = document.getElementById('req_date').value;
+  const desc = document.getElementById('req_desc').value.trim();
+  if (!pays||!date||!desc) { toast('Champs obligatoires manquants', 'error'); return; }
+  const id = `REQ-${String(DB.requetes.length+1).padStart(3,'0')}`;
+  DB.requetes.push({id, pays, date, desc,
+    priorite:document.getElementById('req_priorite').value,
+    statut:document.getElementById('req_statut').value,
+    resolution:document.getElementById('req_resolution').value,
+    responsable:document.getElementById('req_responsable').value});
+  addJournal('Requête créée', `${id}: ${desc.substring(0,50)}`, pays);
+  closeModal('addReqModal');
+  ['req_pays','req_date','req_desc','req_resolution','req_responsable'].forEach(id=>document.getElementById(id).value='');
+  renderRequetes(); toast('📌 Requête enregistrée', 'success');
+}
+
+function resolveReq(id) {
+  const r = DB.requetes.find(r=>r.id===id);
+  if (!r) return;
+  r.statut = "Résolue"; r.resolution = new Date().toISOString().split('T')[0];
+  addJournal('Requête résolue', id, r.pays);
+  renderRequetes(); toast('✅ Requête résolue', 'success');
+}
+
+function deleteReq(id) {
+  const r = DB.requetes.find(r=>r.id===id);
+  confirm2('🗑️','Supprimer la requête',`Supprimer la requête ${id} ?`, () => {
+    DB.requetes = DB.requetes.filter(r=>r.id!==id);
+    addJournal('Requête supprimée', id, r?.pays||'');
+    renderRequetes();
+    if (currentPaysView) renderPays(currentPaysView);
+    toast(`🗑️ Requête ${id} supprimée`, 'error');
+  });
+}
+
+function openAddReqForPays(pays) {
+  document.getElementById('req_pays').value = pays;
+  document.getElementById('req_date').value = new Date().toISOString().split('T')[0];
+  openModal('addReqModal');
+}
+
+// ════════════════════════════════════════════════════════════
+// KPIs
+// ════════════════════════════════════════════════════════════
+function renderKPIs() {
+  const fP = document.getElementById('kpiFilterPays').value;
+  const pays = fP ? [fP] : DB.pays;
+  document.getElementById('kpiContent').innerHTML = pays.map(p => `
+    <div style="margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:9px">${DB.flags[p]||''} ${p}</div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Indicateur KPI</th><th>Valeur</th><th>Seuil</th><th>Statut</th><th>Action</th></tr></thead>
+        <tbody>${KPI_DEFS.map(k => {
+          const kd = DB.kpis[p]?.[k.label]||{valeur:0};
+          const ok = k.type==="higher"?kd.valeur>=k.seuil:kd.valeur<=k.seuil;
+          const st = kd.valeur===0?`<span class="chip chip-gray">⚪ N/A</span>`:ok?`<span class="chip chip-green">✅ OK</span>`:`<span class="chip chip-red">🔴 KO</span>`;
+          return `<tr><td>${k.label}</td><td style="text-align:center;font-weight:700">${kd.valeur} ${k.unit}</td><td style="text-align:center;color:var(--g400)">${k.type==='higher'?'≥':'≤'} ${k.seuil}</td><td>${st}</td><td><button class="btn btn-secondary btn-xs" onclick="editKPI('${p.replace(/'/g,"\\'")}','${k.label.replace(/'/g,"\\'")}')">Saisir</button></td></tr>`;
+        }).join('')}</tbody></table>
+      </div>
+    </div>`).join('');
+}
+
+function editKPI(pays, kpiLabel) {
+  const kd = DB.kpis[pays]?.[kpiLabel]||{valeur:0};
+  const val = prompt(`${pays} — ${kpiLabel}\nValeur actuelle : ${kd.valeur}\n\nEntrez la nouvelle valeur :`, kd.valeur);
+  if (val === null) return;
+  if (!DB.kpis[pays]) DB.kpis[pays] = {};
+  DB.kpis[pays][kpiLabel] = {valeur:parseFloat(val)||0};
+  addJournal('KPI mis à jour', `${kpiLabel}: ${val}`, pays);
+  renderKPIs();
+  if (currentPaysView) renderPays(currentPaysView);
+  toast('✅ KPI mis à jour', 'success');
+}
+
+// ════════════════════════════════════════════════════════════
+// GESTION
+// ════════════════════════════════════════════════════════════
+function renderGestion() {
+  const canDelPays = can('gestion','supprimer');
+  const canDelEtape = can('gestion','supprimer');
+  const canDelTab = can('gestion','supprimer');
+  const canAddPays = can('gestion','ajouter');
+  const canAddEtape = can('gestion','ajouter');
+  const canAddTab = can('gestion','ajouter');
+
+  const btnAddPays  = document.getElementById('mgBtnAddPays');
+  const btnAddEtape = document.getElementById('mgBtnAddEtape');
+  const btnAddTab   = document.getElementById('mgBtnAddTab');
+  if (btnAddPays)  btnAddPays.style.display  = canAddPays  ? '' : 'none';
+  if (btnAddEtape) btnAddEtape.style.display = canAddEtape ? '' : 'none';
+  if (btnAddTab)   btnAddTab.style.display   = canAddTab   ? '' : 'none';
+
+  document.getElementById('mgPaysListBig').innerHTML = DB.pays.map((p,i) => `
+    <div class="item-row">
+      <span>${DB.flags[p]||'🌐'} ${p}</span>
+      ${canDelPays ? `<button class="btn btn-danger btn-xs" onclick="deletePays(null,'${p.replace(/'/g,"\\'")}')">✕ Supprimer</button>` : ''}
+    </div>`).join('') || '<div style="color:var(--g400);font-size:12px;padding:6px">Aucun pays</div>';
+
+  document.getElementById('mgEtapesList').innerHTML = DB.etapes.map((e,i) => `
+    <div class="item-row">
+      <span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e}">${e}</span>
+      ${canDelEtape ? `<button class="btn btn-danger btn-xs" onclick="deleteEtape('${e.replace(/'/g,"\\'")}')">✕</button>` : ''}
+    </div>`).join('') || '<div style="color:var(--g400);font-size:12px;padding:6px">Aucune étape</div>';
+
+  document.getElementById('mgTabsList').innerHTML = DB.customTabs.map(t => `
+    <div class="item-row">
+      <span>${t.icon} ${t.nom}</span>
+      ${canDelTab ? `<button class="btn btn-danger btn-xs" onclick="deleteTab(null,'${t.id}')">✕</button>` : ''}
+    </div>`).join('') || '<div style="color:var(--g400);font-size:12px;padding:6px">Aucun onglet personnalisé</div>';
+}
+
+// setUser / changeUser — remplacés par le système de comptes (voir renderComptes)
+
+
+function confirmReset() {
+  confirm2('⚠️','Réinitialiser toutes les données','Cette action supprimera TOUTES les données (Firebase + local). Impossible à annuler.', async () => {
+    localStorage.removeItem('sondagesDB_v2');
+    if (_db) { try { await _db.collection(FB_COL).doc(FB_DOC).delete(); } catch(e) {} }
+    DB = initDB();
+    rebuildNav();
+    showView('dashboard');
+    toast('🔄 Plateforme réinitialisée', 'error');
+  }, 'Oui, tout effacer', 'btn-danger');
+}
+
+// ════════════════════════════════════════════════════════════
+// JOURNAL
+// ════════════════════════════════════════════════════════════
+function renderJournal() {
+  const tbody = document.getElementById('journalTbody');
+  tbody.innerHTML = DB.journal.length === 0
+    ? `<tr><td colspan="5" style="text-align:center;color:var(--g400);padding:18px">Aucune modification enregistrée</td></tr>`
+    : DB.journal.map(j => `<tr>
+        <td style="font-size:11px;white-space:nowrap">${j.dt}</td>
+        <td style="font-weight:600">${j.user}</td>
+        <td style="white-space:nowrap">${j.pays||'—'}</td>
+        <td style="font-size:12px">${j.action}</td>
+        <td style="font-size:11px;color:var(--g600)">${j.details}</td>
+      </tr>`).join('');
+
+  const userCounts = {};
+  DB.journal.forEach(j => userCounts[j.user] = (userCounts[j.user]||0)+1);
+  if (chartJournalInst) chartJournalInst.destroy();
+  chartJournalInst = new Chart(document.getElementById('chartJournal').getContext('2d'), {
+    type:'bar',
+    data:{labels:Object.keys(userCounts), datasets:[{data:Object.values(userCounts),backgroundColor:'#2563EB',borderRadius:4}]},
+    options:{plugins:{legend:{display:false}},maintainAspectRatio:true}
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// EXPORTS
+// ════════════════════════════════════════════════════════════
+function exportCSV() {
+  let csv = 'Pays,Étape,Statut,% Complétion,Début,Fin Prévue,Fin Réelle,Responsable,Actions,Points Critiques,Résolutions\n';
+  DB.pays.forEach(p => DB.etapes.forEach(e => {
+    const d = DB.data[p]?.[e]||{};
+    csv += `"${p}","${e}","${d.statut||'Non démarré'}",${d.pct||0},"${d.debut||''}","${d.fin||''}","${d.finReel||''}","${d.responsable||''}","${(d.actions||'').replace(/"/g,'""')}","${(d.points||'').replace(/"/g,'""')}","${(d.resolutions||'').replace(/"/g,'""')}"\n`;
+  }));
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `SuiviSondages_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+  closeModal('exportModal');
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `SuiviSondages_${new Date().toISOString().split('T')[0]}.json`; a.click();
+  closeModal('exportModal');
+}
+
+// ════════════════════════════════════════════════════════════
+// PERMISSION HELPERS
+// ════════════════════════════════════════════════════════════
+function can(page, action='voir') {
+  if (!SESSION_USER) return false;
+  if (SESSION_USER.role === 'admin' && !SESSION_USER.perms?.[page]) return true; // admin sans config = tout autorisé
+  return !!(SESSION_USER.perms?.[page]?.[action]);
+}
+
+function canSeePays(pays) {
+  if (!SESSION_USER) return false;
+  if (!SESSION_USER.pays || SESSION_USER.pays.length === 0) return true; // accès global
+  return SESSION_USER.pays.includes(pays);
+}
+
+function applyPermissionsToUI() {
+  if (!SESSION_USER) return;
+  const isAdmin = SESSION_USER.role === 'admin';
+
+  // Boutons topbar
+  const btnSaisie = document.getElementById('btnNouvelleSaisie');
+  const btnSave   = document.getElementById('btnSauvegarderHTML');
+  const badge     = document.getElementById('adminBadge');
+  if (btnSaisie) btnSaisie.style.display = can('pays','modifier') ? '' : 'none';
+  if (btnSave)   btnSave.style.display   = isAdmin ? '' : 'none';
+  if (badge)     badge.style.display     = isAdmin ? '' : 'none';
+
+  // Nav items
+  const navGestion  = document.getElementById('navGestion');
+  const navComptes  = document.getElementById('navComptes');
+  if (navGestion) navGestion.style.display = can('gestion','voir') ? '' : 'none';
+  if (navComptes) navComptes.style.display = can('comptes','voir') ? '' : 'none';
+
+  // Bouton + ajouter pays dans sidebar
+  const btnAddPays = document.querySelector('.nav-sec .nav-sec-btn[title="Ajouter un pays"]');
+  if (btnAddPays) btnAddPays.style.display = can('gestion','ajouter') ? '' : 'none';
+
+  // Bouton + ajouter onglet
+  const btnAddTab = document.querySelector('.nav-sec .nav-sec-btn[title="Ajouter un onglet personnalisé"]');
+  if (btnAddTab) btnAddTab.style.display = can('gestion','ajouter') ? '' : 'none';
+
+  // Role dans sidebar
+  const roleEl = document.getElementById('sidebarRole');
+  if (roleEl) roleEl.textContent = isAdmin ? '👑 Administrateur' : '👁️ Invité';
+}
+
+// ════════════════════════════════════════════════════════════
+// AUTHENTIFICATION
+// ════════════════════════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const accounts = getAccounts();
+  const found = accounts.find(x => x.login === u && x.password === p);
+  if (!found) {
+    err.classList.add('show');
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginPass').focus();
+    return;
+  }
+  err.classList.remove('show');
+  SESSION_USER = found;
+  DB.currentUser = found.nom;
+  document.getElementById('sidebarUser').textContent = found.nom;
+  document.getElementById('sidebarAvatar').textContent = found.avatar || found.nom.substring(0,2).toUpperCase();
+  sessionStorage.setItem('ss_session', JSON.stringify({ login: found.login, nom: found.nom, avatar: found.avatar, role: found.role, pays: found.pays, perms: found.perms }));
+  document.getElementById('loginScreen').classList.add('hidden');
+  applyPermissionsToUI();
+  save();
+}
+
+function doLogout() {
+  SESSION_USER = null;
+  sessionStorage.removeItem('ss_session');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function checkSession() {
+  const s = sessionStorage.getItem('ss_session');
+  if (s) {
+    try {
+      const sess = JSON.parse(s);
+      // Recharger depuis les comptes en DB pour avoir les perms fraîches
+      const accounts = getAccounts();
+      const fresh = accounts.find(a => a.login === sess.login);
+      SESSION_USER = fresh || sess;
+      DB.currentUser = SESSION_USER.nom;
+      document.getElementById('sidebarUser').textContent = SESSION_USER.nom;
+      document.getElementById('sidebarAvatar').textContent = SESSION_USER.avatar || SESSION_USER.nom.substring(0,2).toUpperCase();
+      document.getElementById('loginScreen').classList.add('hidden');
+      applyPermissionsToUI();
+      return true;
+    } catch(e) {}
+  }
+  return false;
+}
+
+// ════════════════════════════════════════════════════════════
+// COMPTES — rendu & gestion
+// ════════════════════════════════════════════════════════════
+let _editingLogin = null; // login de l'utilisateur en cours d'édition
+
+function renderComptes() {
+  if (!can('comptes','voir')) {
+    document.getElementById('comptesContent').innerHTML = `<div style="text-align:center;padding:60px;color:var(--g400)">🔒 Accès non autorisé</div>`;
+    return;
+  }
+  const accounts = getAccounts();
+  const canAdd = can('comptes','ajouter');
+  const canEdit = can('comptes','modifier');
+  const canDel = can('comptes','supprimer');
+
+  const admins = accounts.filter(a => a.role === 'admin');
+  const invites = accounts.filter(a => a.role === 'invite');
+
+  document.getElementById('comptesContent').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--navy)">🔑 Comptes & Accès</div>
+      ${canAdd ? `<button class="btn btn-primary" onclick="openUserModal()">+ Créer un compte</button>` : ''}
+    </div>
+    <div class="user-mgmt-grid">
+      <div class="user-card">
+        <div class="user-card-header">
+          <div class="user-card-title">👑 Administrateurs (${admins.length})</div>
+        </div>
+        ${admins.map(a => renderUserRow(a, canEdit, canDel)).join('') || '<div style="color:var(--g400);font-size:12px">Aucun administrateur</div>'}
+      </div>
+      <div class="user-card">
+        <div class="user-card-header">
+          <div class="user-card-title">👁️ Invités (${invites.length})</div>
+        </div>
+        ${invites.map(a => renderUserRow(a, canEdit, canDel)).join('') || '<div style="color:var(--g400);font-size:12px">Aucun invité</div>'}
+      </div>
+    </div>
+    <div class="user-card" style="margin-top:0">
+      <div style="font-family:Space Grotesk,sans-serif;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px">📋 Récapitulatif des permissions</div>
+      ${renderPermsTable(accounts)}
+    </div>`;
+}
+
+function renderUserRow(acc, canEdit, canDel) {
+  const colors = ['#2563EB','#16A34A','#DC2626','#EA580C','#7C3AED','#0891B2','#C9A84C'];
+  const colorIdx = acc.login.charCodeAt(0) % colors.length;
+  const paysLabel = (!acc.pays || acc.pays.length === 0) ? '<span class="chip chip-green" style="font-size:10px">🌍 Tous pays</span>' :
+    acc.pays.map(p => `<span class="chip chip-blue" style="font-size:10px">${DB.flags[p]||''}${p}</span>`).join(' ');
+  const isSelf = SESSION_USER && acc.login === SESSION_USER.login;
+
+  return `<div class="user-row">
+    <div class="user-avatar" style="background:${colors[colorIdx]}">${acc.avatar||acc.nom.substring(0,2).toUpperCase()}</div>
+    <div class="user-info-block">
+      <div class="user-login">${acc.nom} <span style="font-size:10px;color:var(--g400);font-weight:400">@${acc.login}</span> ${isSelf ? '<span style="font-size:10px;background:#F0FDF4;color:#15803D;border-radius:8px;padding:1px 6px;font-weight:700">Vous</span>' : ''}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${paysLabel}</div>
+    </div>
+    <span class="role-badge ${acc.role === 'admin' ? 'role-admin' : 'role-invite'}">${acc.role === 'admin' ? '👑 Admin' : '👁️ Invité'}</span>
+    <div style="display:flex;gap:5px;margin-left:4px">
+      ${canEdit ? `<button class="btn btn-secondary btn-xs" onclick="openUserModal('${acc.login}')">✏️</button>` : ''}
+      ${canDel && !isSelf ? `<button class="btn btn-danger btn-xs" onclick="deleteUserAccount('${acc.login}')">✕</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderPermsTable(accounts) {
+  const actions = ['voir','modifier','ajouter','supprimer'];
+  let html = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11.5px">
+    <thead><tr>
+      <th style="background:var(--navy);color:white;padding:8px 10px;text-align:left;white-space:nowrap">Compte</th>
+      <th style="background:var(--navy);color:white;padding:8px 10px;text-align:left">Rôle</th>`;
+  PAGES_DEF.forEach(pg => {
+    html += `<th style="background:var(--navy);color:white;padding:8px 6px;text-align:center;white-space:nowrap;font-size:10px">${pg.label}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  accounts.forEach(acc => {
+    html += `<tr>
+      <td style="padding:7px 10px;font-weight:600;border-bottom:1px solid var(--g100)">${acc.nom}</td>
+      <td style="padding:7px 10px;border-bottom:1px solid var(--g100)"><span class="role-badge ${acc.role==='admin'?'role-admin':'role-invite'}">${acc.role==='admin'?'👑 Admin':'👁️ Invité'}</span></td>`;
+    PAGES_DEF.forEach(pg => {
+      const hasAccess = acc.perms?.[pg.id];
+      const actionsGranted = pg.actions.filter(a => acc.perms?.[pg.id]?.[a]);
+      const icons = {voir:'👁️', modifier:'✏️', ajouter:'➕', supprimer:'🗑️'};
+      html += `<td style="padding:5px 6px;border-bottom:1px solid var(--g100);text-align:center">`;
+      if (actionsGranted.length === 0) {
+        html += `<span style="color:var(--g300)">—</span>`;
+      } else {
+        html += actionsGranted.map(a => `<span title="${a}" style="font-size:12px">${icons[a]}</span>`).join('');
+      }
+      html += `</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+// ── Ouvrir modal création/édition ──
+function openUserModal(login=null) {
+  _editingLogin = login;
+  const accounts = getAccounts();
+  const acc = login ? accounts.find(a => a.login === login) : null;
+
+  document.getElementById('userModalTitle').textContent = login ? '✏️ Modifier le compte' : '👤 Créer un compte';
+  document.getElementById('um_login').value = acc ? acc.login : '';
+  document.getElementById('um_login').disabled = !!acc; // login non modifiable si édition
+  document.getElementById('um_nom').value = acc ? acc.nom : '';
+  document.getElementById('um_password').value = '';
+  document.getElementById('um_password2').value = '';
+  document.getElementById('um_role').value = acc ? acc.role : 'invite';
+
+  // Pays
+  const allPays = !acc || !acc.pays || acc.pays.length === 0;
+  document.getElementById('um_allpays').checked = allPays;
+  renderUmPays(acc ? (acc.pays || []) : []);
+
+  // Permissions
+  onRoleChange(acc);
+  openModal('userModal');
+}
+
+function renderUmPays(selectedPays) {
+  const wrap = document.getElementById('um_pays_wrap');
+  const allChecked = document.getElementById('um_allpays').checked;
+  wrap.style.opacity = allChecked ? '0.35' : '1';
+  wrap.style.pointerEvents = allChecked ? 'none' : '';
+  wrap.innerHTML = DB.pays.map(p => `
+    <div class="pays-assign-chip ${selectedPays.includes(p) ? 'selected' : ''}" onclick="togglePaysChip(this,'${p.replace(/'/g,"\\'")}')">
+      ${DB.flags[p]||'🌐'} ${p}
+    </div>`).join('');
+}
+
+function toggleAllPays(cb) {
+  const selectedNow = getSelectedPays();
+  renderUmPays(selectedNow);
+}
+
+function togglePaysChip(el, pays) {
+  el.classList.toggle('selected');
+}
+
+function getSelectedPays() {
+  const chips = document.querySelectorAll('#um_pays_wrap .pays-assign-chip.selected');
+  return Array.from(chips).map(c => c.textContent.trim().replace(/^[^\s]+\s/, ''));
+}
+
+function onRoleChange(accOverride=null) {
+  const role = document.getElementById('um_role').value;
+  const login = _editingLogin;
+  const accounts = getAccounts();
+  const acc = accOverride || (login ? accounts.find(a => a.login === login) : null);
+  const perms = acc ? (acc.perms || defaultPerms(acc.role)) : defaultPerms(role);
+
+  const list = document.getElementById('um_perms_list');
+  if (!list) return;
+
+  list.innerHTML = PAGES_DEF.map(pg => {
+    const pgPerms = perms[pg.id] || {};
+    return `<div style="margin-bottom:8px">
+      <div class="perm-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div class="perm-page">${pg.label}</div>
+        <div class="perm-checks">
+          ${pg.actions.map(a => `
+            <label class="perm-check">
+              <input type="checkbox" class="perm-cb" data-page="${pg.id}" data-action="${a}" ${pgPerms[a] ? 'checked' : ''}>
+              ${a}
+            </label>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getPermsFromModal() {
+  const perms = {};
+  document.querySelectorAll('.perm-cb').forEach(cb => {
+    const page = cb.dataset.page;
+    const action = cb.dataset.action;
+    if (!perms[page]) perms[page] = {};
+    perms[page][action] = cb.checked;
+  });
+  return perms;
+}
+
+function saveUserAccount() {
+  const login  = document.getElementById('um_login').value.trim().toLowerCase();
+  const nom    = document.getElementById('um_nom').value.trim();
+  const pw1    = document.getElementById('um_password').value;
+  const pw2    = document.getElementById('um_password2').value;
+  const role   = document.getElementById('um_role').value;
+  const allP   = document.getElementById('um_allpays').checked;
+
+  if (!login || !nom) { toast('Login et nom requis', 'error'); return; }
+  if (!_editingLogin && !pw1) { toast('Mot de passe requis', 'error'); return; }
+  if (pw1 && pw1 !== pw2) { toast('Les mots de passe ne correspondent pas', 'error'); return; }
+
+  const accounts = getAccounts();
+
+  // Vérif unicité login en création
+  if (!_editingLogin && accounts.find(a => a.login === login)) {
+    toast('Ce login existe déjà', 'error'); return;
+  }
+
+  const pays = allP ? null : getSelectedPays();
+  const perms = getPermsFromModal();
+  const avatar = nom.substring(0,2).toUpperCase();
+
+  if (_editingLogin) {
+    const idx = accounts.findIndex(a => a.login === _editingLogin);
+    if (idx > -1) {
+      accounts[idx].nom    = nom;
+      accounts[idx].avatar = avatar;
+      if (pw1) accounts[idx].password = pw1;
+      accounts[idx].role  = role;
+      accounts[idx].pays  = pays;
+      accounts[idx].perms = perms;
+      // Rafraîchir session si c'est soi-même
+      if (SESSION_USER && SESSION_USER.login === _editingLogin) {
+        SESSION_USER = accounts[idx];
+        sessionStorage.setItem('ss_session', JSON.stringify(SESSION_USER));
+        applyPermissionsToUI();
+      }
+    }
+  } else {
+    accounts.push({ login, password: pw1, nom, avatar, role, pays, perms });
+  }
+
+  if (!DB.accounts) DB.accounts = [];
+  DB.accounts = accounts;
+  addJournal(_editingLogin ? 'Compte modifié' : 'Compte créé', `${nom} (@${login}) — ${role}`);
+  // addJournal appelle save() — pas besoin de double appel
+  closeModal('userModal');
+  renderComptes();
+  toast(_editingLogin ? `✅ Compte ${nom} mis à jour` : `✅ Compte ${nom} créé`, 'success');
+}
+
+function deleteUserAccount(login) {
+  const accounts = getAccounts();
+  const acc = accounts.find(a => a.login === login);
+  if (!acc) return;
+  if (SESSION_USER && SESSION_USER.login === login) { toast('Impossible de supprimer votre propre compte', 'error'); return; }
+  confirm2('🗑️','Supprimer le compte',`Supprimer le compte de ${acc.nom} (@${login}) ?`, () => {
+    DB.accounts = accounts.filter(a => a.login !== login);
+    addJournal('Compte supprimé', `${acc.nom} (@${login})`);
+    // addJournal appelle save()
+    renderComptes();
+    toast(`🗑️ Compte ${acc.nom} supprimé`, 'error');
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// REAL-TIME SYNC — synchronise en temps reel entre navigateurs/PC
+// ════════════════════════════════════════════════════════════
+let _unsubSync = null;
+function startRealtimeSync() {
+  if (_unsubSync) _unsubSync();
+  _unsubSync = _db.collection(FB_COL).doc(FB_DOC).onSnapshot(snap => {
+    if (_isSaving) return; // ne pas recharger sa propre ecriture
+    if (!snap.exists) return;
+    try {
+      const parsed = JSON.parse(snap.data().payload);
+      if (!parsed || !parsed.version) return;
+      // Preserve session utilisateur courant
+      const s = sessionStorage.getItem('ss_session');
+      const oldUser = DB.currentUser;
+      DB = parsed;
+      if (!DB.accounts) DB.accounts = DEFAULT_ACCOUNTS;
+      // Rafraîchir SESSION_USER depuis les nouveaux comptes
+      if (s) {
+        try {
+          const sess = JSON.parse(s);
+          DB.currentUser = sess.nom;
+          const fresh = (DB.accounts || []).find(a => a.login === sess.login);
+          if (fresh) {
+            SESSION_USER = fresh;
+            sessionStorage.setItem('ss_session', JSON.stringify(SESSION_USER));
+            applyPermissionsToUI();
+          }
+        } catch(e) {}
+      }
+      rebuildNav();
+      renderDashboard();
+      document.getElementById('lastSync').textContent = 'Firebase ' + new Date().toLocaleTimeString('fr-FR');
+      const t = document.getElementById('toast');
+      t.textContent = 'Donnees synchronisees depuis Firebase';
+      t.className = 'toast toast-success show';
+      setTimeout(() => t.classList.remove('show'), 2500);
+    } catch(e) { console.warn('Sync parse error:', e); }
+  }, err => console.warn('Listener error:', err));
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT ASYNCHRONE — demarrage avec Firebase
+// ════════════════════════════════════════════════════════════
+async function initApp() {
+  const overlay = document.getElementById('loadingOverlay');
+  const prog = document.getElementById('loadingProg');
+  const msg  = document.getElementById('loadingMsg');
+  const go = (p, t) => { prog.style.width = p + '%'; if (msg) msg.textContent = t; };
+
+  go(10, 'Connexion a Firebase...');
+  await new Promise(r => setTimeout(r, 200));
+
+  try {
+    // 1. Initialiser Firebase
+    firebase.initializeApp(FIREBASE_CONFIG);
+    _db = firebase.firestore();
+    go(40, 'Firebase connecte...');
+    await new Promise(r => setTimeout(r, 150));
+
+    // 2. Charger les donnees
+    go(65, 'Chargement des donnees...');
+    DB = await loadDBFromFirebase();
+    go(90, 'Donnees chargees !');
+    await new Promise(r => setTimeout(r, 150));
+
+    // 3. Demarrer la sync temps reel
+    startRealtimeSync();
+
+  } catch(e) {
+    console.warn('Firebase indisponible, mode local:', e.message);
+    go(50, 'Mode local active (Firebase indisponible)');
+    DB = loadDBLocal();
+    await new Promise(r => setTimeout(r, 1200));
+  }
+
+  go(100, 'Pret !');
+  await new Promise(r => setTimeout(r, 300));
+
+  // Masquer overlay avec animation
+  if (overlay) {
+    overlay.style.transition = 'opacity .45s';
+    overlay.style.opacity = '0';
+    setTimeout(() => { overlay.style.display = 'none'; }, 450);
+  }
+
+  // Init normale de l'app
+  checkSession();
+  if (!SESSION_USER) {
+    // Pas de session active, on applique quand même les perms par défaut (vide)
+  }
+  document.getElementById('sidebarUser').textContent = DB.currentUser;
+  document.getElementById('sidebarAvatar').textContent = DB.currentUser.substring(0,2).toUpperCase();
+  rebuildNav();
+  renderDashboard();
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', function(e) { if(e.target===this) this.classList.remove('open'); }));
+
+// Demarrage
+initApp();
+</script>
+<!-- ══════════ MODAL COMPTE ══════════ -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="userModalTitle">👤 Créer un compte</div>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('userModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <!-- Colonne gauche : infos du compte -->
+        <div>
+          <div class="perm-section-title">Informations du compte</div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr">
+            <div class="form-group"><label>Identifiant (login) *</label><input type="text" id="um_login" placeholder="ex: jean.dupont" autocomplete="off"></div>
+            <div class="form-group"><label>Nom affiché *</label><input type="text" id="um_nom" placeholder="ex: Jean Dupont"></div>
+          </div>
+          <div class="form-row" style="grid-template-columns:1fr 1fr">
+            <div class="form-group"><label>Mot de passe *</label><input type="password" id="um_password" placeholder="••••••••" autocomplete="new-password"></div>
+            <div class="form-group"><label>Confirmer MDP</label><input type="password" id="um_password2" placeholder="••••••••"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:13px">
+            <label>Rôle</label>
+            <select id="um_role" onchange="onRoleChange()">
+              <option value="admin">👑 Administrateur — accès complet</option>
+              <option value="invite">👁️ Invité — accès restreint</option>
+            </select>
+          </div>
+          <div class="perm-section-title">Pays assignés</div>
+          <div style="font-size:11px;color:var(--g400);margin-bottom:8px">Pour un admin, les pays sélectionnés limitent sa vue. Pour un invité, seuls ces pays sont visibles.</div>
+          <label class="perm-check" style="margin-bottom:8px;font-size:12px">
+            <input type="checkbox" id="um_allpays" onchange="toggleAllPays(this)"> Tous les pays (accès global)
+          </label>
+          <div class="pays-assign-wrap" id="um_pays_wrap"></div>
+        </div>
+        <!-- Colonne droite : permissions par page -->
+        <div id="um_perms_col">
+          <div class="perm-section-title">Permissions par page</div>
+          <div style="font-size:11px;color:var(--g400);margin-bottom:10px">Définissez ce que cet utilisateur peut faire sur chaque section.</div>
+          <div id="um_perms_list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('userModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveUserAccount()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
